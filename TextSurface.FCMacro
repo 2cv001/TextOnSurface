@@ -298,14 +298,14 @@ TRANSLATIONS = {
 
         # Bulles d'aide
         "tip_text": "Texte à écrire sur la face. Entrée pour passer à la ligne.",
-        "label_align": "Lignes :",
-        "align_left": "Alignées à gauche",
-        "align_center": "Centrées",
-        "align_right": "Alignées à droite",
+        "label_align": "Alignement :",
+        "align_left": "Gauche",
+        "align_center": "Centré",
+        "align_right": "Droite",
         "label_spacing": "Interligne :",
         "spacing_suffix": " × taille",
-        "tip_align": "Aligne les lignes les unes par rapport aux autres "
-                     "(texte sur plusieurs lignes). Le bloc reste centré à l'endroit du texte.",
+        "tip_align": "Gauche : le texte commence au point choisi. Centré : il est centré "
+                     "dessus. Droite : il y finit. Les lignes sont alignées de la même façon.",
         "tip_spacing": "Distance d'une ligne à la suivante, en multiple de la taille du "
                        "texte (texte sur plusieurs lignes).",
         "multiline_unavailable": "texte sur plusieurs lignes impossible (module non "
@@ -667,14 +667,14 @@ TRANSLATIONS = {
 
         # Tooltips
         "tip_text": "Text to write on the face. Press Enter for a new line.",
-        "label_align": "Lines:",
-        "align_left": "Aligned left",
+        "label_align": "Alignment:",
+        "align_left": "Left",
         "align_center": "Centered",
-        "align_right": "Aligned right",
+        "align_right": "Right",
         "label_spacing": "Line spacing:",
         "spacing_suffix": " × size",
-        "tip_align": "Aligns the lines with each other (multi-line text). "
-                     "The block stays centered at the text position.",
+        "tip_align": "Left: the text starts at the chosen point. Centered: it is centered "
+                     "on it. Right: it ends there. The lines are aligned the same way.",
         "tip_spacing": "Distance from one line to the next, as a multiple of the text "
                        "size (multi-line text).",
         "multiline_unavailable": "multi-line text not possible (module not installed): "
@@ -4100,14 +4100,18 @@ def storeProps(obj, spec, values):
 
 
 def textSignature(ss):
-    """Empreinte de la forme du texte plat : change si le texte, la taille ou
-    la police changent (même par une expression ou une cellule)."""
+    """Empreinte de la forme du texte plat : change si le texte, la taille, la
+    police ou le bord posé au point du texte changent (même par une expression
+    ou une cellule)."""
     try:
         sh = flatTextShape(ss)
         if sh.isNull():
             return ""
         bb = sh.BoundBox
-        return "{}|{:.6f}|{:.4f}|{:.4f}".format(len(sh.Edges), sh.Area, bb.XLength, bb.YLength)
+        key = "{}|{:.6f}|{:.4f}|{:.4f}".format(len(sh.Edges), sh.Area, bb.XLength, bb.YLength)
+        # Texte centré : empreinte des versions d'avant, inchangée
+        side = anchorSide(ss)
+        return key if side == "Center" else key + "|" + side
     except Exception:
         return ""
 
@@ -6198,6 +6202,27 @@ def lineLayout(ss):
             getattr(ss, "LineSpacing", DEFAULT_LINE_SPACING) or DEFAULT_LINE_SPACING)
 
 
+def anchorSide(ss):
+    """Bord du texte posé au point du texte : Left, Center ou Right (partie
+    horizontale de la justification du ShapeString)."""
+    just = getattr(ss, "Justification", "") or ""
+    return next((side for side in ("Left", "Right") if side in just), "Center")
+
+
+def setAnchorSide(ss, side):
+    """Pose ce bord du texte au point du texte ; la partie verticale de la
+    justification ne change pas."""
+    value = "{}-{}".format(ss.Justification.split("-")[0], side)
+    if ss.Justification != value:
+        ss.Justification = value
+
+
+def textAlignment(ss):
+    """Alignement à montrer dans la fenêtre. Plusieurs lignes : celui des
+    lignes (dans un texte d'avant, le bloc peut être resté centré)."""
+    return lineLayout(ss)[0] if hasMultiLineProxy(ss) else anchorSide(ss)
+
+
 def copyTextStyle(src, dst):
     """Recopie sur dst (ShapeString de travail) le style de src : justification,
     autres réglages FreeCAD, et mise en page sur plusieurs lignes."""
@@ -7554,8 +7579,9 @@ class TextSurfaceApp:
         path = ""
         if self.pathSel is not None:
             path = pathSignature(self.pathSel[0]) + "|" + ",".join(self.pathSel[1])
+        source = self.wrapSource()
         return (tuple(sorted((k, repr(v)) for k, v in p.items())), additive, self.nomFace,
-                self.ringEdge or "", textSignature(self.wrapSource()), path)
+                self.ringEdge or "", textSignature(source), lineLayout(source), path)
 
     def wrapError(self):
         """Message si l'enroulement est impossible avec les réglages actuels
@@ -9062,7 +9088,8 @@ class TextSurfaceApp:
             # Esquisse enroulée : son dessin se modifie dans le Sketcher
             self.doc.openTransaction(tr("edit_transaction_name"))
         else:
-            text_values = dict(String=tmp.String, FontFile=tmp.FontFile, Size=tmp.Size)
+            text_values = dict(String=tmp.String, FontFile=tmp.FontFile, Size=tmp.Size,
+                               Justification=tmp.Justification)
             layout = lineLayout(tmp) if hasMultiLineProxy(tmp) else None
             self.doc.removeObject(tmp.Name)
             self.nouvelleShapeString = None
@@ -9830,13 +9857,14 @@ class TextAdjustDialog(QtGui.QDialog):
         layout.addRow(tr("label_text"), self.textEdit)
         self.textEdit.textChanged.connect(self.onTextChanged)
 
-        # --- Texte sur plusieurs lignes : alignement et interligne ---
-        align, spacing = lineLayout(self.shape)
+        # --- Alignement (bord du texte au point choisi) et interligne ---
+        align, spacing = textAlignment(self.shape), lineLayout(self.shape)[1]
+        self.alignChanged = False
         self.alignCombo = QtGui.QComboBox()
         for key in LINE_ALIGNMENTS:
             self.alignCombo.addItem(tr("align_" + key.lower()), key)
         self.alignCombo.setCurrentIndex(LINE_ALIGNMENTS.index(align))
-        self.alignCombo.currentIndexChanged.connect(self.onUserChangedSomething)
+        self.alignCombo.currentIndexChanged.connect(self.onAlignChanged)
         self.spacingSpin = QtGui.QDoubleSpinBox()
         self.spacingSpin.setRange(0.5, 10)
         self.spacingSpin.setDecimals(2)
@@ -10077,6 +10105,7 @@ class TextAdjustDialog(QtGui.QDialog):
                  (ss, "FontFile", (self.fontEdit, self.fontBtn)),
                  (ss, "Size", (self.sizeSpin,)),
                  (ss, "LineAlignment", (self.alignCombo,)),
+                 (ss, "Justification", (self.alignCombo,)),
                  (ss, "LineSpacing", (self.spacingSpin,)),
                  (feat, depth_prop, (self.padSpin if additive else self.cavitySpin,))]
         if self.app.sketch is not None:
@@ -10466,7 +10495,8 @@ class TextAdjustDialog(QtGui.QDialog):
     # ------------------------------------------------
     def onInwardToggled(self, checked):
         """Retourne le texte en anneau sur place : le sens du texte s'inverse,
-        donc les deux décalages aussi, et le texte ne bouge pas."""
+        donc les deux décalages aussi, et le texte ne bouge pas (aligné à gauche
+        ou à droite : il part du même point, dans l'autre sens)."""
         if self.app.pathSel is not None:
             # Le long d'un tracé : le texte passe de l'autre côté, au même
             # endroit du tracé (Offset X s'inverse avec le sens de lecture)
@@ -10510,6 +10540,10 @@ class TextAdjustDialog(QtGui.QDialog):
                 self.shape.String = " ".join(l.strip() for l in lines if l.strip())
                 syncTextProxy(self.shape)
             setLineLayout(self.shape, self.alignCombo.currentData(), self.spacingSpin.value())
+        if self.alignChanged:
+            # Sinon la justification reste telle quelle : un texte de plusieurs
+            # lignes d'avant, aligné mais centré en bloc, ne bouge pas
+            setAnchorSide(self.shape, self.alignCombo.currentData())
 
         font_path = self.fontEdit.text().strip()
         if font_path and font_path != self.shape.FontFile:
@@ -10830,6 +10864,10 @@ class TextAdjustDialog(QtGui.QDialog):
     def onUserChangedSomething(self, *args):
         self.scheduleLive(LIVE_DELAY_VALUE)
 
+    def onAlignChanged(self, *args):
+        self.alignChanged = True
+        self.onUserChangedSomething()
+
     def onTextChanged(self):
         self.updateLineWidgets()
         self.scheduleLive(LIVE_DELAY_TEXT)
@@ -10859,11 +10897,14 @@ class TextAdjustDialog(QtGui.QDialog):
         return super(TextAdjustDialog, self).eventFilter(obj, event)
 
     def updateLineWidgets(self):
-        """Alignement et interligne ne servent qu'à partir de deux lignes."""
-        multi = len(textLines(self.textEdit.toPlainText())) > 1 and self.app.sketch is None
-        for w in (self.alignCombo, self.spacingSpin, self.spacingLabel):
+        """L'alignement sert à tout texte (pas à une esquisse), l'interligne à
+        partir de deux lignes."""
+        text = self.app.sketch is None
+        multi = text and len(textLines(self.textEdit.toPlainText())) > 1
+        for w, on in ((self.alignCombo, text), (self.spacingSpin, multi),
+                      (self.spacingLabel, multi)):
             if not getattr(w, "boundByExpression", False):
-                w.setEnabled(multi)
+                w.setEnabled(on)
 
 
 README_URL = "https://github.com/2cv001/TextSurface#readme"

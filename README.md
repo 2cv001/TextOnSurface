@@ -57,6 +57,7 @@ Every setting has a tooltip: hover the mouse over it. The least obvious ones:
 | Setting | Purpose |
 |---|---|
 | Text | **Enter** starts a new line. |
+| Alignment | The text starts at the chosen point (Left), is centered on it, or ends there (Right). |
 | Offset X, Offset Y | Move the text on the face. |
 | Offset Z | Lifts the text off the face, or sinks it. |
 | Mirror | Reversed text, for a stamp or a mould. |
@@ -141,6 +142,7 @@ Chaque réglage a une bulle d'aide : laisser la souris dessus. Les moins éviden
 | Réglage | Rôle |
 |---|---|
 | Texte | **Entrée** passe à la ligne. |
+| Alignement | Le texte commence au point choisi (Gauche), y est centré, ou y finit (Droite). |
 | Offset X, Offset Y | Déplacent le texte sur la face. |
 | Offset Z | Décolle le texte de la face, ou l'enfonce. |
 | Miroir | Texte à l'envers, pour un tampon ou un moule. |
