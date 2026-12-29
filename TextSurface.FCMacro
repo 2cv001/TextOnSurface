@@ -11,7 +11,7 @@ __Name__ = "TextSurface"
 __Comment__ = "Writes raised or engraved text, or a sketch, on a planar or curved face of a part"
 __Author__ = "2cv001"
 __Title__ = "Macro TextSurface"
-__Date__ = "2026/12/29 09:43"  # YYYY/MM/DD
+__Date__ = "2026/12/29 12:39"  # YYYY/MM/DD
 __Version__ = __Date__
 __Icon__ = "https://raw.githubusercontent.com/2cv001/TextSurface/main/TextSurface.svg"
 __Wiki__ = "https://github.com/2cv001/TextSurface#readme"
@@ -146,6 +146,10 @@ TRANSLATIONS = {
                           "Le texte sort sans doute de la face ou se recouvre. Revenez aux "
                           "réglages pour le corriger (raccourcir, réduire, déplacer), ou "
                           "gardez-le tel quel.",
+        "result_tilt_cause": "Une fois incliné, ce qui ne touche pas la face reste en l'air : "
+                             "point du « i », accents, « ° », lignes du dessus… Écrivez sans "
+                             "ces signes (en majuscules, par exemple) et sur une seule ligne, "
+                             "ou remettez l'inclinaison à 0.",
         "result_ask_back": "Revenir aux réglages",
         "result_ask_keep": "Garder tel quel",
         "result_bad_msg": "Le texte a été posé, mais la pièce obtenue est {}.\n\n"
@@ -522,6 +526,10 @@ TRANSLATIONS = {
         "result_ask_msg": "The resulting part would be {}.\n\n"
                           "The text probably goes off the face or overlaps itself. Go back to "
                           "the settings to fix it (shorten, reduce, move), or keep it as it is.",
+        "result_tilt_cause": "Once tilted, whatever does not touch the face is left in the air: "
+                             "dot of the \"i\", accents, \"°\", upper lines… Write without these "
+                             "signs (in capitals, for example) and on a single line, or set the "
+                             "tilt back to 0.",
         "result_ask_back": "Back to the settings",
         "result_ask_keep": "Keep as it is",
         "result_bad_msg": "The text was placed, but the resulting part is {}.\n\n"
@@ -2379,13 +2387,22 @@ def textOverflow(face, text_shape, anchor_u, anchor_v, up_axis, offset_x=0.0, of
     return None
 
 
-def askKeepResult(parent, what):
+def resultMessage(key, what, tilted=False):
+    """Message sur la pièce obtenue (what : ce qui ne va pas). tilted : pièce
+    en morceaux avec un texte incliné, la cause habituelle est autre."""
+    msg = tr(key).format(what)
+    if tilted:
+        msg = msg.split("\n\n")[0] + "\n\n" + tr("result_tilt_cause")
+    return msg
+
+
+def askKeepResult(parent, what, tilted=False):
     """Texte validé qui coupe la pièce en morceaux : True pour le garder,
     False pour revenir aux réglages (choix proposé par défaut)."""
     box = QtGui.QMessageBox(parent)
     box.setIcon(QtGui.QMessageBox.Warning)
     box.setWindowTitle(tr("window_title"))
-    box.setText(tr("result_ask_msg").format(what))
+    box.setText(resultMessage("result_ask_msg", what, tilted))
     back = box.addButton(tr("result_ask_back"), QtGui.QMessageBox.RejectRole)
     keep = box.addButton(tr("result_ask_keep"), QtGui.QMessageBox.AcceptRole)
     box.setDefaultButton(back)
@@ -7429,6 +7446,13 @@ class TextSurfaceApp:
             return 0.0
         return d.tiltSpin.value()
 
+    def isTilted(self):
+        """Texte ou dessin incliné, sur une face plane ou le long d'un bord."""
+        try:
+            return bool(self.wrapParams()[0]["Tilt"] if self.curved else self.tiltValue())
+        except Exception:
+            return False
+
     def onStraightBorder(self):
         """Texte le long d'un bord droit : il peut être incliné."""
         if self.pathSel is None or not isEdgePath(self.pathSel[0]):
@@ -10338,13 +10362,14 @@ class TextAdjustDialog(QtGui.QDialog):
                         bad = None  # texte seul : un solide par lettre, normal
                 except Exception:
                     bad = None
-                back = bool(bad) and not bad[1] and not askKeepResult(self, bad[0])
+                tilted = bool(bad) and not bad[1] and app.isTilted()
+                back = bool(bad) and not bad[1] and not askKeepResult(self, bad[0], tilted)
                 if bad and (bad[1] or back):
                     # Pièce abîmée, ou coupée en morceaux et l'utilisateur
                     # revient aux réglages : la validation est défaite (rien de
                     # posé, ou texte modifié rendu à ses anciens réglages) ; la
                     # fenêtre reste ouverte, réglages intacts, pour corriger
-                    msg = tr("result_rejected_msg").format(bad[0])
+                    msg = resultMessage("result_rejected_msg", bad[0], tilted)
                     FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(msg))
                     app.doc.abortTransaction()
                     app.doc.recompute()
@@ -10361,7 +10386,7 @@ class TextAdjustDialog(QtGui.QDialog):
                 if bad:
                     # Gardé tel quel, à la demande : trace dans la console
                     FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(
-                        tr("result_bad_msg").format(bad[0])))
+                        resultMessage("result_bad_msg", bad[0], tilted)))
         self.close()
         self.deleteLater()
 
