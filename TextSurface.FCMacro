@@ -11,7 +11,7 @@ __Name__ = "TextSurface"
 __Comment__ = "Writes raised or engraved text, or a sketch, on a planar or curved face of a part"
 __Author__ = "2cv001"
 __Title__ = "Macro TextSurface"
-__Date__ = "2026/12/28 19:49"  # YYYY/MM/DD
+__Date__ = "2026/12/29 09:43"  # YYYY/MM/DD
 __Version__ = __Date__
 __Icon__ = "https://raw.githubusercontent.com/2cv001/TextSurface/main/TextSurface.svg"
 __Wiki__ = "https://github.com/2cv001/TextSurface#readme"
@@ -80,7 +80,7 @@ TRANSLATIONS = {
                            "taille du texte ou rapprochez-le de l'arête (Offset Y).",
         "ring_face_msg": "Pour écrire en anneau, la face sélectionnée doit être plane.",
         "ring_edge_only_msg": "Arête seule : pour écrire le long d'un bord, choisissez une arête "
-                              "qui borde une seule face plane (ou sélectionnez aussi la face).",
+                              "d'une face plane.",
         "oval_ask_title": "Bord courbe",
         "oval_ask_msg": "Le bord de cette face est courbe. Écrire droit, ou le long du bord ?",
         "oval_ask_straight": "Droit",
@@ -176,6 +176,9 @@ TRANSLATIONS = {
         "pick_face_msg": "Plusieurs faces planes peuvent recevoir le texte. Elles sont en "
                          "couleur dans la vue 3D (la plus vive est la plus proche de "
                          "l'esquisse).\nCliquez celle où écrire.",
+        "pick_edge_face_msg": "Cette arête borde plusieurs faces planes. Elles sont en couleur "
+                              "dans la vue 3D (la plus vive est la plus tournée vers vous).\n"
+                              "Cliquez celle où écrire.",
         "pick_face_btn": "Prendre la face proposée",
         "pick_face_wrong": "Cette face ne convient pas : cliquez une face en couleur.",
         "path_overflow_msg": "Attention, le texte sort de la face : les lettres hors de la face "
@@ -454,8 +457,8 @@ TRANSLATIONS = {
         "ring_center_msg": "Ring text: the text goes past the centre of the circle. Reduce the "
                            "text size or move it closer to the edge (Offset Y).",
         "ring_face_msg": "To write in a ring, the selected face must be planar.",
-        "ring_edge_only_msg": "Edge only: to write along an edge, choose an edge that borders a "
-                              "single planar face (or select the face as well).",
+        "ring_edge_only_msg": "Edge only: to write along an edge, choose an edge of a planar "
+                              "face.",
         "oval_ask_title": "Curved edge",
         "oval_ask_msg": "The edge of this face is curved. Write straight, or along the edge?",
         "oval_ask_straight": "Straight",
@@ -549,6 +552,9 @@ TRANSLATIONS = {
         "pick_face_msg": "Several planar faces can receive the text. They are coloured in the "
                          "3D view (the brightest one is the closest to the sketch).\nClick the "
                          "one to write on.",
+        "pick_edge_face_msg": "This edge borders several planar faces. They are coloured in the "
+                              "3D view (the brightest one faces you the most).\nClick the one "
+                              "to write on.",
         "pick_face_btn": "Take the proposed face",
         "pick_face_wrong": "This face does not fit: click a coloured face.",
         "path_overflow_msg": "Warning, the text goes off the face: the letters off the face will "
@@ -2960,6 +2966,15 @@ class PathFrame:
             if inside < 0:
                 self.parts = [(e, not f, n) for e, f, n in reversed(parts)]
 
+    def isStraight(self):
+        """Bord droit : le texte peut y être incliné d'un bloc."""
+        if not self.border or self.loop:
+            return False
+        if not all(isinstance(e.Curve, (Part.Line, Part.LineSegment)) for e, _, _ in self.parts):
+            return False
+        t0 = self.at(0.0)[1]
+        return all(t0.cross(self.at(self.length * k / 8.0)[1]).Length < 1e-6 for k in range(1, 9))
+
     def project(self, p):
         return p - self.n * (p - self.center).dot(self.n)
 
@@ -3214,6 +3229,15 @@ def bandFit(box, up_axis, offset_y, before, now):
         if abs(edge) > 1e-9:
             k = min(k, 0.97 * room / abs(edge))
     return k, y
+
+
+def tiltedBox(box, tilt):
+    """Cadre d'un texte pour sa place dans la largeur de la face : incliné, il
+    pivote autour de son bas (à l'Offset Y) et n'y occupe que son ombre."""
+    if not tilt:
+        return box
+    y = box.YLength * math.cos(math.radians(tilt))
+    return FreeCAD.BoundBox(box.XMin, min(0.0, y), 0.0, box.XMax, max(0.0, y), 0.0)
 
 
 def rememberBand(obj):
@@ -3615,7 +3639,9 @@ def pathOverflows(face, src, sketch, subs, text_shape, p):
         s0 = a + sgn * (bb.XMin + p["OffsetX"])
         s1 = a + sgn * (bb.XMax + p["OffsetX"])
         s0, s1 = min(s0, s1), max(s0, s1)
-        offset = sgn * (p["OffsetY"] + 0.5 * (bb.YMin + bb.YMax))
+        # Incliné : c'est son bas, à l'Offset Y, qui doit être sur la face
+        middle = 0.0 if p.get("Tilt") and frame.isStraight() else 0.5 * (bb.YMin + bb.YMax)
+        offset = sgn * (p["OffsetY"] + middle)
         runs = pathOverFace(frame, face, offset, s0, s1, 60)
         return not (len(runs) == 1 and runs[0][0] <= s0 + 1e-6 and runs[0][1] >= s1 - 1e-6)
     except Exception:
@@ -3630,7 +3656,7 @@ def pathTool(face, src, sketch, subs, text_shape, p, additive):
     up = p["UpAxis"] if isPathAxis(p["UpAxis"]) else "+P"
     return pathTextSolid(face, wire, text_shape, p["AnchorU"] * length, up, p["OffsetX"],
                          p["OffsetY"], p["Lift"], p["TextAngle"], p["Mirror"], p["Depth"],
-                         additive)
+                         additive, p.get("Tilt", 0.0))
 
 
 def pathSignature(path_obj):
@@ -3667,18 +3693,45 @@ def checkPathRoom(frame, box, anchor, sgn, offset_x, offset_y):
             raise ValueError(tr("path_tight_msg").format(r))
 
 
+def tiltedPathSolid(frame, text_shape, anchor, sgn, offset_x, offset_y, lift, mirror, depth,
+                    tilt):
+    """Texte incliné le long d'un bord droit : comme sur une face plane (voir
+    userPlacement), X le long du bord, Z selon la normale de la face."""
+    p, t = frame.at(anchor)
+    x, y, z = t * sgn, frame.left(t) * sgn, frame.n
+    place = FreeCAD.Placement(FreeCAD.Matrix(
+        x.x, y.x, z.x, p.x, x.y, y.y, z.y, p.y, x.z, y.z, z.z, p.z, 0, 0, 0, 1))
+    place = place.multiply(userPlacement(offset_x, offset_y, lift, 0.0, mirror,
+                                         tilt=tilt, pivot=drawingBottom(text_shape)))
+    back = place.Rotation.multVec(FreeCAD.Vector(0, 0, depth if mirror else -depth))
+    solids = []
+    for f in text_shape.Faces:
+        f = f.copy()
+        f.Placement = place.multiply(f.Placement)
+        solid = f.extrude(back)
+        if solid.Volume < 0:
+            solid.reverse()
+        solids.append(solid)
+    if not solids:
+        raise RuntimeError("Aucune lettre n'a pu être construite")
+    return Part.makeCompound(solids) if len(solids) > 1 else solids[0]
+
+
 def pathTextSolid(face, wire, text_shape, anchor, up_axis="+P", offset_x=0.0,
                   offset_y=0.0, lift=0.0, angle=0.0, mirror=False, depth=1.0,
-                  additive=True):
+                  additive=True, tilt=0.0):
     """Volume du dessin plié le long du tracé wire (repère de la forme de la
     face). Chaque lettre est dessinée à plat dans le plan de la face, puis
     extrudée le long de la normale. angle : sans effet ici (le tracé donne
-    l'orientation)."""
+    l'orientation). tilt : inclinaison, en relief sur un bord droit seulement."""
     if not isPlanarFace(face):
         raise ValueError(tr("path_open_msg"))
     frame = PathFrame(face, wire)
     n = frame.n
     sgn = -1.0 if up_axis == "-P" else 1.0
+    if tilt and additive and frame.isStraight():
+        return tiltedPathSolid(frame, text_shape, anchor, sgn, offset_x, offset_y, lift,
+                               mirror, depth, tilt)
     bb = text_shape.BoundBox
     checkPathRoom(frame, (bb.XMin, bb.XMax, bb.YMin, bb.YMax), anchor, sgn, offset_x, offset_y)
     if additive:
@@ -5814,7 +5867,7 @@ class WrappedTextShape(WrappedText):
     KNOWN_PROPS = {"Face", "Text", "AnchorU", "AnchorV", "UpAxis", "OffsetX", "OffsetY", "Lift",
                    "TextAngle", "Mirror", "Depth", "FacePoint", "FaceAxis", "Edge", "RingCenter", "BandWidth",
                    "RingRadius", "SketchHeight", "FaceNormal", "FitsFace", "FitKey", "FaceName",
-                   "Additive", "Frozen", "SourceKey", "Path", "BodyFrame"}
+                   "Additive", "Frozen", "SourceKey", "Path", "BodyFrame", "Tilt"}
 
     def unknownProps(self, obj):
         """Propriétés TextSurface que cette version ne connaît pas : texte fait
@@ -5898,7 +5951,7 @@ class WrappedTextShape(WrappedText):
             sketch, subs = pathLink(obj)
             if sketch is not None:
                 p = dict(AnchorU=obj.AnchorU, UpAxis=obj.UpAxis, OffsetX=obj.OffsetX.Value,
-                         OffsetY=obj.OffsetY.Value)
+                         OffsetY=obj.OffsetY.Value, Tilt=textTilt(obj))
                 if isEdgePath(sketch):
                     wire = pathWire(sketch, obj.Face[0], subs, obj.FacePoint, face)[0]
                     k, p["OffsetY"] = self.edgeFit(obj, face, PathFrame(face, wire), text_shape)
@@ -5969,7 +6022,8 @@ class WrappedTextShape(WrappedText):
                     label=obj.Label, percent=int(round(100 * k))))
         return pathTextSolid(face, wire, text_shape, anchor,
                              up, obj.OffsetX.Value, offset_y, obj.Lift.Value,
-                             obj.TextAngle.Value, obj.Mirror, obj.Depth.Value, obj.Additive)
+                             obj.TextAngle.Value, obj.Mirror, obj.Depth.Value, obj.Additive,
+                             textTilt(obj))
 
     @staticmethod
     def edgeFit(obj, face, frame, text_shape):
@@ -5977,7 +6031,7 @@ class WrappedTextShape(WrappedText):
         garde sa place dans la largeur de la face (voir rememberBand), réduit
         s'il n'y tient plus, ou si le bord est devenu trop court ou tourne trop
         serré. Les réglages ne changent pas."""
-        bb = text_shape.BoundBox
+        bb = tiltedBox(text_shape.BoundBox, textTilt(obj) if frame.isStraight() else 0.0)
         anchor = obj.AnchorU * frame.length
         before = getattr(obj, "BandWidth", 0.0)
         k, y = bandFit(bb, obj.UpAxis, obj.OffsetY.Value, before,
@@ -6025,6 +6079,8 @@ class WrappedTextShape(WrappedText):
             value = getattr(obj, name)
             value = getattr(value, "Value", value)
             values.append("{:.9g}".format(value) if isinstance(value, float) else str(value))
+        if textTilt(obj):
+            values.append("tilt {:.9g}".format(textTilt(obj)))
         return "|".join(values)
 
     def isStale(self, obj):
@@ -6113,6 +6169,25 @@ def forwardSolids(shape):
         return shape
 
 
+def textTilt(obj):
+    """Inclinaison d'un texte le long d'un bord droit (0 : couché, ou creux)."""
+    if not getattr(obj, "Additive", True):
+        return 0.0
+    return min(max(getattr(obj, "Tilt", 0.0), 0.0), 180.0)
+
+
+def setTextParam(obj, key, value):
+    """Écrit un réglage des lettres. L'inclinaison n'est ajoutée à l'objet que
+    si elle sert : les versions d'avant ne recalculent pas un texte dont elles
+    ne connaissent pas une propriété."""
+    if key == "Tilt" and not hasattr(obj, "Tilt"):
+        if not value:
+            return
+        obj.addProperty("App::PropertyFloat", "Tilt", "TextSurface",
+                        "Tilt along a straight edge: 0 lying, 90 standing (up to 180)")
+    setattr(obj, key, value)
+
+
 def makeTextShape(doc, name, additive, face_obj, face_name, text_obj, edge_name=None,
                   module=None, path_obj=None, path_subs=None, **params):
     """Lettres d'un texte enroulé (WrappedTextShape), à ranger dans un Booléen.
@@ -6130,7 +6205,7 @@ def makeTextShape(doc, name, additive, face_obj, face_name, text_obj, edge_name=
     if path_obj is not None:
         obj.Path = (path_obj, list(path_subs or []))
     for key, val in params.items():
-        setattr(obj, key, val)
+        setTextParam(obj, key, val)
     rememberBand(obj)
     return obj
 
@@ -6406,6 +6481,16 @@ def boundExpression(obj, prop):
 
 
 TILT_BITE = 0.05  # texte incliné enfoncé de si peu dans la face : soudure franche
+
+
+def drawingBottom(shape):
+    """Bas du dessin (Y), où pivote un texte incliné. Les lettres rondes (o, C,
+    S) descendent un peu sous la ligne de base : on prend le bas le plus haut
+    des lettres posées sur la ligne (bas à moins de 15 % de la hauteur du plus
+    bas), pour qu'elles s'enfoncent toutes dans la face."""
+    bb = shape.BoundBox
+    lows = [f.BoundBox.YMin for f in shape.Faces] or [bb.YMin]
+    return max(y for y in lows if y <= bb.YMin + 0.15 * bb.YLength)
 
 
 def userPlacement(x, y, z, angle, mirror, lift=0.0, tilt=0.0, pivot=0.0):
@@ -6866,38 +6951,25 @@ def syncSketchCopies(doc):
     return done
 
 
-def planarFaceOfEdge(obj, edge_name, pt=None):
-    """Face plane bordée par une arête circulaire sélectionnée seule :
-    (objet, nom de la face, None), ou None si l'arête n'est pas un cercle,
-    ou si aucune ou plusieurs faces planes la bordent."""
+def planarFacesOfEdge(obj, edge_name, view_dir=None):
+    """Faces planes bordées par une arête sélectionnée seule (pour un cercle :
+    celles où un texte en anneau est possible) : [(objet, nom de la face,
+    None)], la plus tournée vers l'écran en premier."""
     try:
         edge = obj.Shape.getElement(edge_name)
-        if circleOfEdge(edge) is None:
-            return None
-        found = [i for i, f in enumerate(obj.Shape.Faces, 1)
+        circle = circleOfEdge(edge) is not None
+        found = [(i, f) for i, f in enumerate(obj.Shape.Faces, 1)
                  if isPlanarFace(f) and any(e.isSame(edge) for e in f.Edges)
-                 and ringFrame(f, edge) is not None]
+                 and (not circle or ringFrame(f, edge) is not None)]
+        if view_dir is not None and len(found) > 1:
+            group = obj.getParentGeoFeatureGroup()
+            rot = globalPlacement(group).Rotation if group is not None else FreeCAD.Rotation()
+            found.sort(key=lambda t: rot.multVec(faceCenterAndNormal(t[1])[1]).dot(view_dir))
     except Exception:
-        return None
-    if len(found) != 1:
-        return None
+        return []
     # Pas de point cliqué sur la face : le texte se place au point cliqué
     # sur l'arête (voir start)
-    return obj, "Face{}".format(found[0]), None
-
-
-def planarFaceOfBorder(obj, edge_name):
-    """Seule face plane bordée par une arête (pas un cercle) sélectionnée sans
-    face : (objet, nom de la face, None), ou None."""
-    try:
-        edge = obj.Shape.getElement(edge_name)
-        if circleOfEdge(edge) is not None:
-            return None
-        found = [i for i, f in enumerate(obj.Shape.Faces, 1)
-                 if isPlanarFace(f) and any(e.isSame(edge) for e in f.Edges)]
-    except Exception:
-        return None
-    return (obj, "Face{}".format(found[0]), None) if len(found) == 1 else None
+    return [(obj, "Face{}".format(i), None) for i, _ in found]
 
 
 def isOvalFace(face):
@@ -7092,20 +7164,22 @@ def documentAlive(doc):
 
 
 class FacePicker(QtGui.QDialog):
-    """Petite fenêtre du texte le long d'un tracé : les faces possibles sont
-    affichées en couleur transparente (objets temporaires, visibles même si
-    la pièce est masquée) ; un clic sur l'une d'elles reprend la création."""
+    """Petite fenêtre du texte le long d'un tracé, ou d'une arête (edge_sel)
+    entre plusieurs faces planes : les faces possibles sont affichées en
+    couleur transparente (objets temporaires, visibles même si la pièce est
+    masquée) ; un clic sur l'une d'elles reprend la création."""
 
-    def __init__(self, app, candidates, parent=None):
+    def __init__(self, app, candidates, parent=None, edge_sel=None):
         super(FacePicker, self).__init__(parent)
         self.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint |
                             QtCore.Qt.WindowCloseButtonHint | QtCore.Qt.WindowStaysOnTopHint)
-        self.setWindowTitle(tr("pick_face_title"))
+        self.setWindowTitle(tr("pick_face_title" if edge_sel is None else "pick_oval_title"))
         self.app = app
+        self.edge_sel = edge_sel
         self.candidates = candidates
         self.done = False
         layout = QtGui.QVBoxLayout(self)
-        label = QtGui.QLabel(tr("pick_face_msg"))
+        label = QtGui.QLabel(tr("pick_face_msg" if edge_sel is None else "pick_edge_face_msg"))
         label.setWordWrap(True)
         layout.addWidget(label)
         self.wrong = QtGui.QLabel("")
@@ -7187,7 +7261,7 @@ class FacePicker(QtGui.QDialog):
         obj, name, _ = self.candidates[k]
         self.finish()
         FreeCADGui.Selection.clearSelection()
-        self.app.start((obj, name, None), None)
+        self.app.start((obj, name, None), self.edge_sel)
 
     def finish(self):
         self.done = True
@@ -7355,13 +7429,20 @@ class TextSurfaceApp:
             return 0.0
         return d.tiltSpin.value()
 
+    def onStraightBorder(self):
+        """Texte le long d'un bord droit : il peut être incliné."""
+        if self.pathSel is None or not isEdgePath(self.pathSel[0]):
+            return False
+        try:
+            src, subs = self.pathSel
+            face = self.selObj.Shape.getElement(self.nomFace)
+            return PathFrame(face, pathWire(src, self.selObj, subs, None, face)[0]).isStraight()
+        except Exception:
+            return False
 
     def tiltPivot(self, ss=None):
-        """Bas du dessin, dans le repère du texte : le texte incliné y pivote.
-        Les lettres rondes (o, C, S) descendent un peu sous la ligne de base :
-        on prend le bas le plus haut des lettres posées sur la ligne (bas à
-        moins de 15 % de la hauteur du plus bas), pour qu'elles s'enfoncent
-        toutes dans la face. Esquisse : son dessin centré, à l'échelle."""
+        """Bas du dessin, dans le repère du texte : le texte incliné y pivote
+        (voir drawingBottom). Esquisse : son dessin centré, à l'échelle."""
         try:
             if self.sketch is not None:
                 shape = self.sketchShape.copy()
@@ -7372,10 +7453,7 @@ class TextSurfaceApp:
                 recomputeIfNeeded(src)  # texte qui vient de changer : sa forme à jour
                 shape = src.Shape.copy()
                 shape.Placement = FreeCAD.Placement()
-            bb = shape.BoundBox
-            lows = [f.BoundBox.YMin for f in shape.Faces] or [bb.YMin]
-            band = 0.15 * bb.YLength
-            return max(y for y in lows if y <= bb.YMin + band)
+            return drawingBottom(shape)
         except Exception:
             return 0.0
 
@@ -7492,6 +7570,7 @@ class TextSurfaceApp:
             Mirror=d.mirrorCheck.isChecked(),
             Depth=d.padSpin.value() if additive else d.cavitySpin.value(),
             SketchHeight=self.sketchHeight if self.sketch is not None else 0.0,
+            Tilt=d.tiltSpin.value() if additive and self.onStraightBorder() else 0.0,
         ), additive
 
     def overflowMessage(self):
@@ -7545,7 +7624,8 @@ class TextSurfaceApp:
             shape = flatTextShape(self.wrapSource(), p["SketchHeight"])
             raw = self.keptOffset(p)
             if raw is not None:
-                k = bandFit(shape.BoundBox, p["UpAxis"], raw, *self.bandKept[:2])[0]
+                k = bandFit(tiltedBox(shape.BoundBox, p["Tilt"]), p["UpAxis"], raw,
+                            *self.bandKept[:2])[0]
                 shape.scale(k, FreeCAD.Vector())
             return pathTool(face, self.selObj, self.pathSel[0], self.pathSel[1], shape, p, additive)
         return wrappedTextSolid(
@@ -9073,7 +9153,7 @@ class TextSurfaceApp:
                         OffsetX=feat.OffsetX.Value, OffsetY=feat.OffsetY.Value,
                         Lift=feat.Lift.Value, TextAngle=feat.TextAngle.Value,
                         Mirror=feat.Mirror, Depth=feat.Depth.Value,
-                        SketchHeight=feat.SketchHeight.Value)
+                        SketchHeight=feat.SketchHeight.Value, Tilt=textTilt(feat))
         return frozenParams(feat)
 
     def applyEditResult(self):
@@ -9166,7 +9246,7 @@ class TextSurfaceApp:
                         border = False  # la largeur d'origine compte toujours
                 for key, value in p.items():
                     if not isBound(feat, key):
-                        setattr(feat, key, value)
+                        setTextParam(feat, key, value)
                 if border:
                     rememberBand(feat)
             else:
@@ -9311,13 +9391,19 @@ class TextSurfaceApp:
             self.runEdit(texts[0], faces[0] if faces else None, edges[0] if edges else None)
             return
 
+        edge_faces = []
         if not faces and edges:
-            # Arête seule : la face plane qu'elle borde (texte en anneau)
-            face_sel = planarFaceOfEdge(*edges[0]) or planarFaceOfBorder(*edges[0][:2])
-            if face_sel is None:
+            # Arête seule : la face plane qu'elle borde ; s'il y en a
+            # plusieurs, elles sont proposées plus bas
+            try:
+                view_dir = FreeCADGui.ActiveDocument.ActiveView.getViewDirection()
+            except Exception:
+                view_dir = None
+            edge_faces = planarFacesOfEdge(edges[0][0], edges[0][1], view_dir)
+            if not edge_faces:
                 self.warn(tr("ring_edge_only_msg"))
                 return
-            faces = [face_sel]
+            faces = [edge_faces[0]]
 
         invalid = not faces
         part_face = False
@@ -9376,6 +9462,11 @@ class TextSurfaceApp:
                                                 oval=True)
                     textsurfpicker.show()
                     return
+        if len(edge_faces) > 1:
+            textsurfpicker = FacePicker(self, edge_faces, FreeCADGui.getMainWindow(),
+                                        edge_sel=edges[0])
+            textsurfpicker.show()
+            return
         self.start(faces[0], edges[0] if edges else None)
 
     def runPath(self, sketch, faces):
@@ -9947,14 +10038,15 @@ class TextAdjustDialog(QtGui.QDialog):
         if app.pathSel is not None:
             self.rotSpin.setEnabled(False)  # le tracé oriente le texte
 
-        # --- Inclinaison (face plane) : 0 couché, 90 debout, au-delà penché ---
+        # --- Inclinaison (face plane, le long d'un bord : droit seulement) :
+        # 0 couché, 90 debout, au-delà penché ---
         self.tiltSpin = QtGui.QDoubleSpinBox()
         self.tiltSpin.setRange(0, 180)
         self.tiltSpin.setValue(0)
         self.tiltLabel = QtGui.QLabel(tr("label_tilt"))
         layout.addRow(self.tiltLabel, self.tiltSpin)
         self.tiltSpin.valueChanged.connect(self.onUserChangedSomething)
-        if app.curved:
+        if app.curved and not app.onStraightBorder():
             self.tiltLabel.setVisible(False)  # enroulé : le texte épouse la face
             self.tiltSpin.setVisible(False)
 
@@ -10117,7 +10209,8 @@ class TextAdjustDialog(QtGui.QDialog):
             bound += [(feat, "OffsetX", (self.xSpin,)), (feat, "OffsetY", (self.ySpin,)),
                       (feat, "Lift", (self.zSpin,)), (feat, "TextAngle", (self.rotSpin,)),
                       (feat, "Mirror", (self.mirrorCheck,)),
-                      (feat, "UpAxis", (self.inwardCheck,))]
+                      (feat, "UpAxis", (self.inwardCheck,)),
+                      (feat, "Tilt", (self.tiltSpin,))]
         for obj, prop, ws in bound:
             expr = boundExpression(obj, prop)
             if expr:
