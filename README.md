@@ -66,6 +66,8 @@ Every setting has a tooltip: hover the mouse over it. The least obvious ones:
 | Frozen | Except for a straight text on a planar face. The text no longer follows the part: faster on a large part. |
 | Show result | Shows the part as it will be after OK. |
 
+<img src="images/tilt.png" width="480" alt="Tilt: the same kind of text standing (90°) and lying (0°) on a plate">
+
 If the text does not fit on its face, it may be made smaller.
 
 ## Editing or moving a text
@@ -150,6 +152,8 @@ Chaque réglage a une bulle d'aide : laisser la souris dessus. Les moins éviden
 | Texte seul | Garde le texte comme un solide séparé, ni fusionné avec la pièce ni découpé dedans. |
 | Figé | Sauf pour un texte droit sur une face plane. Le texte ne suit plus la pièce : plus rapide sur une grosse pièce. |
 | Voir le résultat | Montre la pièce telle qu'elle sera après Valider. |
+
+<img src="images/tilt.png" width="480" alt="Inclinaison : un texte debout (90°) et un texte couché (0°) sur une plaque">
 
 Si le texte ne tient pas sur sa face, il peut être réduit.
 
