@@ -61,7 +61,7 @@ Every setting has a tooltip: hover the mouse over it. The least obvious ones:
 | Offset X, Offset Y | Move the text on the face. |
 | Offset Z | Lifts the text off the face, or sinks it. |
 | Mirror | Reversed text, for a stamp or a mould. |
-| Tilt | Raises the text from a planar face: 0° lying, 90° standing. |
+| Tilt | Raises the text from a planar face: 0° lying, 90° standing (not along a curved edge). |
 | Text alone | Keeps the text as a separate solid, neither fused with the part nor cut into it. |
 | Frozen | Except for a straight text on a planar face. The text no longer follows the part: faster on a large part. |
 | Show result | Shows the part as it will be after OK. |
@@ -146,7 +146,7 @@ Chaque réglage a une bulle d'aide : laisser la souris dessus. Les moins éviden
 | Offset X, Offset Y | Déplacent le texte sur la face. |
 | Offset Z | Décolle le texte de la face, ou l'enfonce. |
 | Miroir | Texte à l'envers, pour un tampon ou un moule. |
-| Inclinaison | Redresse le texte sur une face plane : 0° couché, 90° debout. |
+| Inclinaison | Redresse le texte sur une face plane : 0° couché, 90° debout (pas le long d'un bord courbe). |
 | Texte seul | Garde le texte comme un solide séparé, ni fusionné avec la pièce ni découpé dedans. |
 | Figé | Sauf pour un texte droit sur une face plane. Le texte ne suit plus la pièce : plus rapide sur une grosse pièce. |
 | Voir le résultat | Montre la pièce telle qu'elle sera après Valider. |
