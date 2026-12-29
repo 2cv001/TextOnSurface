@@ -9,7 +9,7 @@
 FreeCAD macro that writes raised or engraved text, or a sketch (logo, shapes), on a planar or curved face of a part. It works with the Part Design and Part workbenches. The text follows the face when the part changes.
 
 <p>
-  <img src="images/announce_examples_en.png" alt="Examples of text: planar face, several lines, engraved on a cone, torus, in a ring, surface of revolution, along a sketch line">
+  <img src="images/announce_examples_en.png" alt="Examples of text: planar face, several lines, engraved on a cone, torus, in a ring, surface of revolution, along a sketch line, standing (90°)">
   <img src="images/announce_sketches_en.png" alt="Examples of a sketch (logo) on the same faces">
   <img src="images/announce_freeform.png" width="600" alt="Texts and sketches on a free-form part">
 </p>
@@ -96,7 +96,7 @@ The file opens correctly without the macro, but some texts (curved face, circle,
 Macro FreeCAD qui écrit un texte, ou une esquisse (logo, formes), en relief ou en gravure, sur une face plane ou courbe d'une pièce. Elle fonctionne avec les ateliers PartDesign et Part. Le texte suit la face quand la pièce change.
 
 <p>
-  <img src="images/announce_examples.png" alt="Exemples de texte : face plane, plusieurs lignes, gravure sur un cône, tore, en anneau, surface de révolution, le long d'un trait d'esquisse">
+  <img src="images/announce_examples.png" alt="Exemples de texte : face plane, plusieurs lignes, gravure sur un cône, tore, en anneau, surface de révolution, le long d'un trait d'esquisse, debout (90°)">
   <img src="images/announce_sketches.png" alt="Exemples d'esquisse (logo) sur les mêmes faces">
   <img src="images/announce_freeform.png" width="600" alt="Textes et esquisses sur une pièce de forme libre">
 </p>
