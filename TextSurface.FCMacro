@@ -70,7 +70,7 @@ TRANSLATIONS = {
         "invalid_selection_msg": "Sélectionnez une face de la pièce, ou, pour écrire en "
                                  "anneau, une arête circulaire d'une face plane.",
         "face_not_in_body_msg": "Cette face appartient à « {0} », qui n'est ni dans un Body "
-                                "PartDesign, ni un solide (une surface seule, par exemple) : "
+                                "PartDesign, ni un solide ou une surface de l'atelier Part : "
                                 "la macro ne peut pas écrire dessus. Si la pièce est cachée "
                                 "derrière, cachez « {0} » et affichez la pièce.",
         "already_open_msg": "La fenêtre de TextSurface est déjà ouverte : terminez-la "
@@ -126,7 +126,7 @@ TRANSLATIONS = {
         "need_operation_result_msg": "Cochez Pad ou Cavité pour voir le résultat.",
         "final_error_msg": "Le texte n'a pas pu être créé ; la pièce n'a pas été modifiée.",
         "overflow_out": "le texte sort de la face",
-        "overflow_recompute_msg": "{} : {} ; les lettres hors de la face ne tiennent pas à la "
+        "overflow_recompute_msg": "{} : {} ; ce qui dépasse de la face ne tient pas à la "
                                   "pièce. Réduisez sa taille, raccourcissez-le ou déplacez-le.",
         "overflow_sketch_msg": "Attention, le dessin sort de la face : la pièce pourrait être "
                                "abîmée. Réduisez sa taille ou déplacez-le (Offset X / Offset Y).",
@@ -185,15 +185,15 @@ TRANSLATIONS = {
                               "Cliquez celle où écrire.",
         "pick_face_btn": "Prendre la face proposée",
         "pick_face_wrong": "Cette face ne convient pas : cliquez une face en couleur.",
-        "path_overflow_msg": "Attention, le texte sort de la face : les lettres hors de la face "
-                             "seront à part de la pièce. Déplacez-le (Offset X), réduisez sa "
+        "path_overflow_msg": "Attention, le texte (ou le dessin) sort de la face : ce qui dépasse "
+                             "sera à part de la pièce. Déplacez-le (Offset X), réduisez sa "
                              "taille ou raccourcissez-le.",
         "tip_path_reverse": "Fait passer le texte de l'autre côté du tracé : il se lit alors "
                             "dans l'autre sens.",
         "tip_offset_x_path": "Fait glisser le texte le long du tracé, en mm (positif : dans le "
                              "sens de lecture).",
-        "tip_offset_y_path": "Distance, en mm, entre le tracé et le milieu des lettres, vers le "
-                             "haut des lettres (négatif : de l'autre côté du tracé).",
+        "tip_offset_y_path": "Distance, en mm, entre le tracé et le milieu du texte (ou du "
+                             "dessin), vers son haut (négatif : de l'autre côté du tracé).",
         "tip_rotation_path": "Sans effet le long d'un tracé : c'est le tracé qui oriente le texte.",
         "sketch_with_text_msg": "Sélectionnez soit un texte à modifier, soit une esquisse à poser, "
                                 "pas les deux.",
@@ -229,17 +229,17 @@ TRANSLATIONS = {
                                    "croiseraient). Pour l'agrandir encore, rapprochez-le de "
                                    "l'arête (Offset Y).",
         "path_tight_msg": "le tracé tourne trop serré pour la hauteur du texte (rayon de "
-                          "courbure {:.2f} mm sous le texte) : les lettres se replieraient. "
+                          "courbure {:.2f} mm sous le texte) : il se replierait. "
                           "Réduisez la taille, rapprochez le texte du tracé (Offset Y) ou "
                           "adoucissez la courbe.",
-        "path_corner_msg": "le tracé fait un angle vif sous le texte : les lettres s'y "
-                           "replieraient. Arrondissez l'angle dans l'esquisse ou déplacez "
+        "path_corner_msg": "le tracé fait un angle vif sous le texte : il s'y "
+                           "replierait. Arrondissez l'angle dans l'esquisse ou déplacez "
                            "le texte (Offset X).",
         "path_open_msg": "le tracé doit être une seule ligne ouverte, continue, dans le plan "
                          "de la face.",
         "path_choose_msg": "l'esquisse du tracé contient plusieurs lignes : cliquez dans la vue "
                            "3D un trait de celle à suivre (pour un texte déjà posé : propriété "
-                           "Path de ses lettres).",
+                           "Path de son objet Shape_…).",
         "limit_reached_msg": "Bloqué à la dernière valeur possible : au-delà, FreeCAD ne peut plus "
                               "construire le texte ou le dessin. {}",
         "tip_sketch_height_flat": "Taille du dessin, comme la taille d'un texte : la hauteur de ses "
@@ -264,9 +264,9 @@ TRANSLATIONS = {
         "progress_note": "FreeCAD peut sembler figé pendant une étape : c'est normal. "
                          "Cette fenêtre se fermera toute seule à la fin du calcul.",
         "progress_stage": "Texte {} sur {} : {}",
-        "step_letters": "Construction des lettres sur la face",
+        "step_letters": "Construction de la forme sur la face",
         "step_text": "Calcul du texte",
-        "step_overlap": "Recherche des lettres qui se chevauchent",
+        "step_overlap": "Recherche des formes qui se chevauchent",
         "step_union": "Union avec la pièce",
         "alone_checkbox": "Texte seul (sans fusion ni découpe)",
         "alone_checkbox_sketch": "Dessin seul (sans fusion ni découpe)",
@@ -274,6 +274,42 @@ TRANSLATIONS = {
                               "avec la pièce, ou découpé dedans.\n"
                               "Ce choix se fait à la création : pour le changer, il faut créer "
                               "un nouveau texte.",
+        "alone_surface_tooltip": "Une surface seule n'a pas de matière : le texte est toujours un "
+                                 "solide séparé, qui suit la surface.",
+        "center_checkbox": "Centré sur la face",
+        "tip_center_face": "Coché : le texte (ou le dessin) est placé au centre de gravité de la face, "
+                           "et y reste si la face change. Offset X et Offset Y partent de là.\n"
+                           "Tour complet (cylindre, cône…) : au milieu de la hauteur, du même côté.\n"
+                           "Décoché : à l'endroit cliqué, ou au point sélectionné.",
+        "anchor_checkbox": "Ancré au point « {} »",
+        "btn_pick_point": "Choisir un point…",
+        "btn_pick_point_active": "Cliquez près d'un point orange…",
+        "btn_pick_point_missed": "Aucun point ici, cliquez plus près…",
+        "tip_pick_point": "Place le texte exactement sur un point : point d'une esquisse visible, "
+                          "point de référence ou sommet de la face.\n"
+                          "Appuyez sur ce bouton, puis cliquez près du point dans la vue 3D.\n"
+                          "Un nouvel appui (ou Échap) arrête le choix.",
+        "no_point_msg": "Aucun point à proposer : affichez une esquisse qui en contient, ou créez "
+                        "un point de référence.",
+        "tip_anchor": "Coché : le texte (ou le dessin) suit ce point s'il est déplacé. Offset X et "
+                      "Offset Y partent de lui.\n"
+                      "Décoché : le point n'a servi qu'à placer le texte.",
+        "anchor_other_frame": "Le texte est placé sur ce point, mais ne peut pas le suivre : le point "
+                              "n'est pas dans le même Body (ou la même Part) que la face.",
+        "anchor_vertex": "Le texte est placé sur ce sommet, mais ne peut pas le suivre dans cette "
+                         "version de FreeCAD. Pour un texte ancré, choisissez un point d'esquisse "
+                         "ou un point de référence.",
+        "anchor_impossible": "Le texte est placé sur ce point, mais ne peut pas le suivre.",
+        "several_points_msg": "Sélectionnez un seul point où placer le texte.",
+        "point_need_face_msg": "Pour placer un texte sur ce point, sélectionnez aussi la face où "
+                               "l'écrire (Ctrl+clic).",
+        "side_checkbox": "Sortir de l'autre côté",
+        "side_tooltip": "Décoché : le texte sort du côté de la surface que vous voyiez en le posant.\n"
+                        "Coché : il sort de l'autre côté, et se lit de ce côté-là.",
+        "relief_label": "Hauteur du relief :",
+        "fused_to_surface_msg": "Ce texte est fusionné avec sa pièce, ou gravé : il ne peut pas être "
+                                "déplacé sur une surface seule, qui n'a pas de matière. Créez un "
+                                "nouveau texte sur cette surface.",
         "alone_tooltip": "Coché : le texte (ou le dessin de l'esquisse) est livré comme un solide séparé, qui suit la face "
                          "(sur une face de Body PartDesign : objet de l'atelier Part, rangé hors "
                          "du Body). La pièce n'est pas modifiée : à vous de le fusionner, ou de vous en "
@@ -282,14 +318,14 @@ TRANSLATIONS = {
                          "Décoché (par défaut) : la macro fait la Fusion (relief) ou la "
                          "Soustraction (creux) avec la pièce.",
         "frozen_checkbox": "Figé (calcul plus rapide, le texte ne suit plus la pièce)",
-        "frozen_tooltip": "Décoché (par défaut) : le texte suit tout de suite les modifications de "
-                          "la pièce, du texte et de ses réglages.\n"
-                          "Coché : les lettres ne sont plus recalculées ; la pièce se recalcule plus "
-                          "vite, mais le texte reste où il est.\n"
+        "frozen_tooltip": "Décoché (par défaut) : le texte (ou le dessin) suit tout de suite les modifications de "
+                          "la pièce, de sa source et de ses réglages.\n"
+                          "Coché : il n'est plus recalculé ; la pièce se recalcule plus vite, mais "
+                          "il reste où il est.\n"
                           "Dans les deux cas, le fichier fonctionne sur n'importe quel ordinateur : "
-                          "sans la macro, le texte reste simplement où il est (comme figé), et la "
-                          "pièce reste juste. La case est aussi la propriété Frozen des lettres "
-                          "(Shape_…), modifiable à tout moment.",
+                          "sans la macro, il reste simplement où il est (comme figé), et la "
+                          "pièce reste juste. La case est aussi la propriété Frozen de l'objet "
+                          "Shape_…, modifiable à tout moment.",
         "repaired_title": "Textes réactivés",
         "repaired_msg": "{} texte(s) ont été réactivés (fichier enregistré sur un ordinateur "
                         "sans la macro). Ils suivent de nouveau la pièce, sur cet ordinateur et "
@@ -325,18 +361,18 @@ TRANSLATIONS = {
                       "Le relief ou la gravure restent du bon côté de la face.",
         "tip_offset_x": "Décale le texte dans son sens de lecture, en mm.\n"
                         "Sur une face courbe, le déplacement suit la surface.",
-        "tip_offset_y": "Décale le texte vers le haut des lettres, en mm.\n"
+        "tip_offset_y": "Décale le texte (ou le dessin) vers son haut, en mm.\n"
                         "Sur une face courbe, le déplacement suit la surface.",
         "tip_offset_z": "Décolle le texte de la face (valeur positive) ou l'enfonce "
                         "(valeur négative), en mm.",
         "tip_rotation": "Fait tourner le texte sur la face, en degrés.\n"
                         "Utile si le sens choisi automatiquement ne convient pas (90°, 180°…).",
-        "tip_offset_x_ring": "Fait glisser le texte le long du cercle, en mm "
-                             "(mesurés au milieu des lettres).",
-        "tip_offset_y_ring": "Décale le texte vers le haut des lettres, en mm, à partir de "
-                             "l'arête choisie.\n0 : le milieu des lettres est sur l'arête.",
-        "ring_inward_checkbox": "Haut des lettres vers le centre",
-        "tip_ring_inward": "Coché : haut des lettres vers le centre du cercle (texte lu dans le "
+        "tip_offset_x_ring": "Fait glisser le texte (ou le dessin) le long du cercle, en mm "
+                             "(mesurés à mi-hauteur).",
+        "tip_offset_y_ring": "Décale le texte (ou le dessin) vers son haut, en mm, à partir "
+                             "de l'arête choisie.\n0 : son milieu est sur l'arête.",
+        "ring_inward_checkbox": "Haut vers le centre",
+        "tip_ring_inward": "Coché : haut du texte (ou du dessin) vers le centre du cercle (lu dans le "
                            "sens inverse des aiguilles d'une montre).\nDécoché : vers "
                            "l'extérieur (sens des aiguilles d'une montre).\nChoisi d'après la "
                            "vue : lisible depuis l'écran. Le texte est retourné sur place.",
@@ -422,8 +458,8 @@ TRANSLATIONS = {
                          "retiré, et reviendra avec lui",
         "face_too_small": "la face du texte est devenue trop petite sur {src} : le texte est "
                           "retiré, et reviendra quand il aura la place",
-        "text_shrunk": "TextSurface : {label} – la face est trop petite pour le texte : lettres "
-                       "réduites à {percent} % pour tenir. La taille réglée est gardée et "
+        "text_shrunk": "TextSurface : {label} – la face est trop petite : texte ou dessin "
+                       "réduit à {percent} % pour tenir. La taille réglée est gardée et "
                        "reviendra s'il y a de nouveau la place.\n",
         "text_refitted": "TextSurface : {label} – la face a rétréci sous le texte : il a été "
                          "ramené dessus, au plus près de sa place.\n",
@@ -452,7 +488,7 @@ TRANSLATIONS = {
         "invalid_selection_msg": "Select a face of the part, or, to write in a ring, a "
                                  "circular edge of a planar face.",
         "face_not_in_body_msg": "This face belongs to \"{0}\", which is neither in a "
-                                "PartDesign Body nor a solid (a lone surface, for example): "
+                                "PartDesign Body nor a solid or a surface of the Part workbench: "
                                 "the macro cannot write on it. If the part is hidden behind "
                                 "it, hide \"{0}\" and show the part.",
         "already_open_msg": "The TextSurface window is already open: finish it (OK "
@@ -508,7 +544,7 @@ TRANSLATIONS = {
         "need_operation_result_msg": "Tick Pad or Pocket to see the result.",
         "final_error_msg": "The text could not be created; the part was not changed.",
         "overflow_out": "the text goes off the face",
-        "overflow_recompute_msg": "{}: {}; the letters off the face do not hold to the part. "
+        "overflow_recompute_msg": "{}: {}; what goes past the face does not hold to the part. "
                                   "Reduce its size, shorten it or move it.",
         "overflow_sketch_msg": "Warning, the drawing goes off the face: the part could be "
                                "damaged. Reduce its size or move it (Offset X / Offset Y).",
@@ -565,15 +601,15 @@ TRANSLATIONS = {
                               "to write on.",
         "pick_face_btn": "Take the proposed face",
         "pick_face_wrong": "This face does not fit: click a coloured face.",
-        "path_overflow_msg": "Warning, the text goes off the face: the letters off the face will "
-                             "be apart from the part. Move it (Offset X), reduce its size or "
+        "path_overflow_msg": "Warning, the text (or the drawing) goes off the face: what goes past it "
+                             "will be apart from the part. Move it (Offset X), reduce its size or "
                              "shorten it.",
         "tip_path_reverse": "Moves the text to the other side of the path: it then reads the "
                             "other way.",
         "tip_offset_x_path": "Slides the text along the path, in mm (positive: in the reading "
                              "direction).",
-        "tip_offset_y_path": "Distance, in mm, from the path to the middle of the letters, towards "
-                             "the top of the letters (negative: on the other side of the path).",
+        "tip_offset_y_path": "Distance, in mm, from the path to the middle of the text (or the "
+                             "drawing), towards its top (negative: on the other side of the path).",
         "tip_rotation_path": "No effect along a path: the path gives the direction of the text.",
         "sketch_with_text_msg": "Select either a text to edit or a sketch to place, not both.",
         "sketch_open_ignored": "({n} open outline(s) ignored)",
@@ -607,16 +643,16 @@ TRANSLATIONS = {
                                    "would cross). To enlarge it further, move it closer to the edge "
                                    "(Offset Y).",
         "path_tight_msg": "the path turns too tightly for the height of the text (radius of "
-                          "curvature {:.2f} mm under the text): the letters would fold. Reduce "
+                          "curvature {:.2f} mm under the text): it would fold. Reduce "
                           "the size, move the text closer to the path (Offset Y) or smooth "
                           "the curve.",
-        "path_corner_msg": "the path has a sharp corner under the text: the letters would fold "
+        "path_corner_msg": "the path has a sharp corner under the text: it would fold "
                            "there. Round the corner in the sketch or move the text (Offset X).",
         "path_open_msg": "the path must be a single open, continuous line, in the plane of the "
                          "face.",
         "path_choose_msg": "the path sketch contains several lines: click in the 3D view one "
                            "segment of the line to follow (for a text already placed: Path "
-                           "property of its letters).",
+                           "property of its Shape_… object).",
         "limit_reached_msg": "Stopped at the last possible value: beyond it, FreeCAD can no "
                               "longer build the text or drawing. {}",
         "tip_sketch_height_flat": "Size of the drawing, like the size of a text: the height of its "
@@ -641,9 +677,9 @@ TRANSLATIONS = {
         "progress_note": "FreeCAD may seem frozen during a step: this is normal. "
                          "This window closes by itself when the computation ends.",
         "progress_stage": "Text {} of {}: {}",
-        "step_letters": "Building the letters on the face",
+        "step_letters": "Building the shape on the face",
         "step_text": "Computing the text",
-        "step_overlap": "Looking for overlapping letters",
+        "step_overlap": "Looking for overlapping shapes",
         "step_union": "Union with the part",
         "alone_checkbox": "Text alone (no fuse, no cut)",
         "alone_checkbox_sketch": "Drawing alone (no fuse, no cut)",
@@ -651,6 +687,43 @@ TRANSLATIONS = {
                               "with the part, or cut into it.\n"
                               "This choice is made when the text is created: to change it, "
                               "create a new text.",
+        "alone_surface_tooltip": "A surface alone has no material: the text is always a separate "
+                                 "solid, which follows the surface.",
+        "center_checkbox": "Centered on the face",
+        "tip_center_face": "Checked: the text (or the drawing) is placed at the center of gravity of "
+                           "the face, and stays there if the face changes. Offset X and Offset Y "
+                           "start from there.\n"
+                           "Full turn (cylinder, cone…): halfway up, on the same side.\n"
+                           "Unchecked: where you clicked, or at the selected point.",
+        "anchor_checkbox": "Anchored to the point “{}”",
+        "btn_pick_point": "Pick a point…",
+        "btn_pick_point_active": "Click near an orange point…",
+        "btn_pick_point_missed": "No point here, click closer…",
+        "tip_pick_point": "Places the text exactly on a point: point of a visible sketch, datum "
+                          "point or vertex of the face.\n"
+                          "Press this button, then click near the point in the 3D view.\n"
+                          "Press it again (or Esc) to stop.",
+        "no_point_msg": "No point to choose: show a sketch that contains one, or create a datum "
+                        "point.",
+        "tip_anchor": "Checked: the text (or the drawing) follows this point if it moves. Offset X "
+                      "and Offset Y start from it.\n"
+                      "Unchecked: the point was only used to place the text.",
+        "anchor_other_frame": "The text is placed on this point but cannot follow it: the point is "
+                              "not in the same Body (or Part) as the face.",
+        "anchor_vertex": "The text is placed on this vertex but cannot follow it in this version of "
+                         "FreeCAD. For an anchored text, select a sketch point or a datum point.",
+        "anchor_impossible": "The text is placed on this point but cannot follow it.",
+        "several_points_msg": "Select a single point where to place the text.",
+        "point_need_face_msg": "To place a text on this point, also select the face to write on "
+                               "(Ctrl+click).",
+        "side_checkbox": "Come out on the other side",
+        "side_tooltip": "Unchecked: the text comes out on the side of the surface you were looking "
+                        "at when you placed it.\n"
+                        "Checked: it comes out on the other side, and reads from that side.",
+        "relief_label": "Relief height:",
+        "fused_to_surface_msg": "This text is fused with its part, or engraved: it cannot be moved "
+                                "to a surface alone, which has no material. Create a new text on "
+                                "this surface.",
         "alone_tooltip": "Checked: the text (or the sketch drawing) is delivered as a separate solid that follows the "
                          "face (on a PartDesign Body face: a Part workbench object, kept outside "
                          "the Body). The part is not changed: fuse it yourself, use it as a cutting "
@@ -658,14 +731,14 @@ TRANSLATIONS = {
                          "Unchecked (default): the macro makes the Fusion (raised) or the Cut "
                          "(engraved) with the part.",
         "frozen_checkbox": "Frozen (faster computing, the text no longer follows the part)",
-        "frozen_tooltip": "Unchecked (default): the text follows changes to the part, to the text "
-                          "and to its settings at once.\n"
-                          "Checked: the letters are no longer recomputed; the part recomputes "
-                          "faster, but the text stays where it is.\n"
+        "frozen_tooltip": "Unchecked (default): the text (or the drawing) follows changes to the "
+                          "part, to its source and to its settings at once.\n"
+                          "Checked: it is no longer recomputed; the part recomputes faster, but it "
+                          "stays where it is.\n"
                           "Either way, the file works on any computer: without the macro, the "
-                          "text just stays where it is (as if frozen), and the part stays right. "
-                          "The box is also the Frozen property of the letters (Shape_…), which "
-                          "can be changed at any time.",
+                          "text or drawing just stays where it is (as if frozen), and the part "
+                          "stays right. The box is also the Frozen property of the Shape_… "
+                          "object, which can be changed at any time.",
         "repaired_title": "Texts reactivated",
         "repaired_msg": "{} text(s) have been reactivated (file saved on a computer without "
                         "the macro). They follow the part again, on this computer and the next "
@@ -701,18 +774,18 @@ TRANSLATIONS = {
                       "The relief or engraving stays on the right side of the face.",
         "tip_offset_x": "Moves the text along its reading direction, in mm.\n"
                         "On a curved face, the move follows the surface.",
-        "tip_offset_y": "Moves the text towards the top of the letters, in mm.\n"
+        "tip_offset_y": "Moves the text (or the drawing) towards its top, in mm.\n"
                         "On a curved face, the move follows the surface.",
         "tip_offset_z": "Lifts the text off the face (positive value) or sinks it "
                         "(negative value), in mm.",
         "tip_rotation": "Rotates the text on the face, in degrees.\n"
                         "Useful if the automatically chosen direction does not suit (90°, 180°…).",
-        "tip_offset_x_ring": "Slides the text along the circle, in mm "
-                             "(measured at the middle of the letters).",
-        "tip_offset_y_ring": "Moves the text towards the top of the letters, in mm, from the "
-                             "chosen edge.\n0: the middle of the letters is on the edge.",
-        "ring_inward_checkbox": "Top of the letters towards the centre",
-        "tip_ring_inward": "Checked: top of the letters towards the centre of the circle (text "
+        "tip_offset_x_ring": "Slides the text (or the drawing) along the circle, in mm "
+                             "(measured at mid-height).",
+        "tip_offset_y_ring": "Moves the text (or the drawing) towards its top, in mm, from the "
+                             "chosen edge.\n0: its middle is on the edge.",
+        "ring_inward_checkbox": "Top towards the centre",
+        "tip_ring_inward": "Checked: top of the text (or the drawing) towards the centre of the circle ("
                            "read anticlockwise).\nUnchecked: towards the outside (clockwise).\n"
                            "Chosen from the view: readable from the screen. The text is turned "
                            "over in place.",
@@ -795,7 +868,7 @@ TRANSLATIONS = {
                          "removed, and will come back with it",
         "face_too_small": "the face of the text has become too small on {src}: the text is "
                           "removed, and will come back when there is room",
-        "text_shrunk": "TextSurface: {label} – the face is too small for the text: letters "
+        "text_shrunk": "TextSurface: {label} – the face is too small: text or drawing "
                        "reduced to {percent}% to fit. The size you set is kept and will come "
                        "back when there is room again.\n",
         "text_refitted": "TextSurface: {label} – the face shrank under the text: it was moved "
@@ -860,6 +933,7 @@ def updateOpenTexts(module):
                     proxy.__class__ = new
                 except TypeError:
                     pass  # reste à l'ancienne version
+        module.nestTexts(doc)
 
 
 def loadWrapModule():
@@ -1053,15 +1127,16 @@ def chooseUpDirection(normal, view_up=None):
     return best
 
 
-def computeTextPlacement(face, view_up=None, point=None):
+def computeTextPlacement(face, view_up=None, point=None, exact=False):
     """Placement voulu du texte : origine au point cliqué (point, ramené sur
     le plan de la face), sinon au centre de la face ; Z = normale sortante,
-    Y = haut de lecture, X = sens de lecture."""
+    Y = haut de lecture, X = sens de lecture. exact : point choisi (sommet,
+    centre…), gardé même hors de la matière (centre d'un trou)."""
     center, n = faceCenterAndNormal(face)
     if point is not None:
         p = point - n * (point - center).dot(n)
         try:
-            if face.isInside(p, 1e-4, True):
+            if exact or face.isInside(p, 1e-4, True):
                 center = p
         except Exception:
             pass
@@ -1382,6 +1457,67 @@ def isPartSolid(obj):
             return False
         shape = getattr(obj, "Shape", None)
         return shape is not None and not shape.isNull() and bool(shape.Solids)
+    except Exception:
+        return False
+
+
+def isPartSurface(obj):
+    """Surface seule hors d'un Body (plan, face d'une esquisse, remplissage,
+    extrusion sans « Solide »…) : des faces, aucun solide."""
+    try:
+        if obj.TypeId.startswith("Sketcher::") or isShapeString(obj) or (
+                obj.TypeId.startswith("PartDesign::")
+                and obj.TypeId not in ("PartDesign::SubShapeBinder", "PartDesign::ShapeBinder")):
+            return False
+        holder = partHolderOf(obj)
+        if holder is not None and holder.TypeId != "App::Part":
+            return False
+        shape = obj.Shape
+        return not shape.isNull() and not shape.Solids and bool(shape.Faces)
+    except Exception:
+        return False
+
+
+def isPartSupport(obj):
+    """Objet hors d'un Body dont une face peut recevoir un texte."""
+    return isPartSolid(obj) or isPartSurface(obj)
+
+
+def isBareSupport(obj, body=None):
+    """Support sans matière : le texte y est toujours un solide séparé. Dans un
+    Body, seulement s'il n'a encore aucun solide (sinon le texte se fusionne
+    avec lui, même pris sur une forme liée)."""
+    try:
+        if obj.Shape.Solids:
+            return False
+        tip = getattr(body, "Tip", None)
+        return tip is None or not tip.Shape.Solids
+    except Exception:
+        return False
+
+
+def turnedFace(face, flipped):
+    """Face vue de l'autre côté (normale inversée) si flipped : relief et sens
+    de lecture en dépendent. Une surface seule n'a pas de côté extérieur, le
+    texte choisit le sien."""
+    return face.reversed() if flipped else face
+
+
+def facesAway(face, point, frame):
+    """La face tourne-t-elle le dos à l'écran au point donné (repère frame) ?"""
+    try:
+        view = FreeCADGui.ActiveDocument.ActiveView
+        p, n = faceCenterAndNormal(face)
+        if point is not None:
+            p = point
+            if not isPlanarFace(face):
+                n = face.normalAt(*face.Surface.parameter(p))
+        look = view.getViewDirection()
+        if view.getCameraType() == "Perspective":
+            # Lue dans le texte de la caméra : getCameraNode demande pivy
+            eye = re.search(r"position\s+(\S+)\s+(\S+)\s+(\S+)", view.getCamera())
+            look = frame.multVec(p) - FreeCAD.Vector(*[float(x) for x in eye.groups()])
+        return frame.Rotation.multVec(n).dot(look) > 0
     except Exception:
         return False
 
@@ -2587,6 +2723,122 @@ def wrappedTextSolid(face, text_shape, anchor_u, anchor_v, up_axis="+V",
     return Part.makeCompound(solids) if len(solids) > 1 else solids[0]
 
 
+def nearestOnFace(face, point):
+    """Point de la face le plus proche d'un point donné."""
+    return face.distToShape(Part.Vertex(point))[1][0][0]
+
+
+def faceMiddle(face, u, v):
+    """Milieu (u, v) d'une face courbe. Forme libre ou extrudée : le point de
+    la face le plus proche de son centre de gravité. Cylindre, cône… (centre
+    de gravité dans la matière) : milieu de la hauteur et de l'angle ; un tour
+    complet n'a pas de milieu, l'angle actuel est gardé."""
+    surface = face.Surface
+    if isFreeForm(surface) or isExtruded(surface):
+        return surface.parameter(nearestOnFace(face, face.CenterOfMass))
+    u0, u1, v0, v1 = face.ParameterRange
+
+    def middle(a, b, current, periodic, period):
+        if periodic and b - a >= period() - 1e-6:
+            return current
+        return 0.5 * (a + b)
+    return (middle(u0, u1, u, surface.isUPeriodic(), surface.UPeriod),
+            middle(v0, v1, v, surface.isVPeriodic(), surface.VPeriod))
+
+
+POINT_TYPES = ("PartDesign::Point", "Part::DatumPoint", "App::Point")
+
+
+def selectedPoint(obj, sub="", picked=None):
+    """Position exacte (repère du document) d'un point sélectionné : sommet
+    d'une pièce ou d'une esquisse, point de référence, objet fait d'un seul
+    point. None si ce n'est pas un point."""
+    try:
+        if obj.TypeId in POINT_TYPES:
+            return globalPlacement(obj).Base
+        name = sub.split(".")[-1]
+        shape = obj.Shape
+        if name.startswith("Vertex"):
+            local = shape.getElement(name).Point
+        elif not name and len(shape.Vertexes) == 1 and not shape.Edges:
+            local = shape.Vertexes[0].Point
+        else:
+            return None
+        p = globalPlacement(obj).multVec(obj.Placement.inverse().multVec(local))
+        # Sommet renuméroté (esquisse ouverte, pièce recalculée) : le point cliqué
+        return p if picked is None or (p - picked).Length < 1e-2 else picked
+    except Exception:
+        return picked if sub.split(".")[-1].startswith("Vertex") else None
+
+
+def anchorLocal(ref):
+    """Position actuelle d'un point d'ancrage (objet, sommet), dans le repère
+    du conteneur de l'objet ; None s'il n'existe plus."""
+    try:
+        obj, sub = ref
+        if obj.TypeId in POINT_TYPES:
+            return obj.Placement.Base
+        return obj.Shape.getElement(sub).Point
+    except Exception:
+        return None
+
+
+def pointRef(obj, sub, p):
+    """Référence (objet, sommet) d'un point sélectionné, situé en p (repère du
+    document), ou None. Le nom du sommet est vérifié par sa place : dans une
+    esquisse ouverte, les points ont une autre numérotation."""
+    if obj.TypeId in POINT_TYPES:
+        return obj, ""
+    try:
+        shape = obj.Shape
+        local = obj.Placement.multVec(globalPlacement(obj).inverse().multVec(p))
+        name = sub.split(".")[-1]
+        names = ["Vertex%d" % i for i in range(1, len(shape.Vertexes) + 1)]
+        for n in sorted(names, key=lambda n: n != name):
+            if (shape.getElement(n).Point - local).Length < 1e-4:
+                return obj, n
+    except Exception:
+        pass
+    return None
+
+
+def linkedAnchor(link):
+    """(objet, sommet) d'un lien vers un point d'ancrage. Le chemin « Body →
+    objet.Sommet » (texte rangé hors du Body) donne l'objet du Body. None si le
+    lien est vide ou désigne une face."""
+    if not link or link[0] is None:
+        return None
+    obj, subs = link
+    if isinstance(subs, str):
+        subs = [subs]
+    sub = subs[0] if subs else ""
+    if "." in sub:
+        head, _, sub = sub.rpartition(".")
+        obj = obj.Document.getObject(head.split(".")[-1])
+    sub = sub.lstrip("?")
+    if obj is None or sub.startswith("Face") or not (sub or obj.TypeId in POINT_TYPES):
+        return None
+    return obj, sub
+
+
+def keepsItsVertices(obj):
+    """Un texte peut-il suivre un sommet de obj ? FreeCAD 1.1 perd les sommets
+    d'une pièce quand elle change ; ceux d'une esquisse, jamais."""
+    if obj.TypeId in POINT_TYPES or isSketch(obj) or int(FreeCAD.Version()[0]) >= 26:
+        return True
+    return len(obj.Shape.Vertexes) == 1 and not obj.Shape.Edges
+
+
+def anchorPlace(face, ref):
+    """(u, v) du point d'une face courbe le plus proche du point d'ancrage ;
+    None si celui-ci n'existe plus, ou tombe sur l'axe de la face."""
+    p = anchorLocal(ref) if ref is not None else None
+    if p is None:
+        return None
+    u, v = face.Surface.parameter(nearestOnFace(face, p))
+    return None if onSurfaceAxis(face.Surface, u, v) else (u, v)
+
+
 def defaultAnchor(face, picked_point=None):
     """Paramètres (u, v) du point cliqué, ou du milieu de la face."""
     if picked_point is not None:
@@ -3269,7 +3521,8 @@ def rememberBand(obj):
                         "Width of the face along the followed edge when the text was set")
         obj.setEditorMode("BandWidth", 2)
     try:
-        face = obj.Face[0].Shape.getElement(obj.Face[1][0])
+        face = turnedFace(obj.Face[0].Shape.getElement(obj.Face[1][0]),
+                          getattr(obj, "Flipped", False))
         frame = PathFrame(face, edgePathWire(src, face, subs)[0])
         obj.BandWidth = bandWidth(face, frame, obj.AnchorU * frame.length) or 0.0
     except Exception:
@@ -5432,7 +5685,8 @@ def shownAnchor(obj, face=None):
             return u, v
         if face is None:
             src, subs = obj.Face
-            face = src.Shape.getElement(subs[0].lstrip("?"))
+            face = turnedFace(src.Shape.getElement(subs[0].lstrip("?")),
+                              getattr(obj, "Flipped", False))
         if isFreeForm(face.Surface) or (face.valueAt(u, v) - obj.FacePoint).Length < 1e-6:
             return u, v
         if face.distToShape(Part.Vertex(obj.FacePoint))[0] < 1e-6 and textOverflow(
@@ -5517,7 +5771,8 @@ class WrappedText:
                     obj.FaceName = subs[0]
                 if obj.FitsFace == 0 and obj.Text:
                     why = textOverflow(
-                        face, flatTextShape(obj.Text, obj.SketchHeight.Value),
+                        turnedFace(face, getattr(obj, "Flipped", False)),
+                        flatTextShape(obj.Text, obj.SketchHeight.Value),
                         obj.AnchorU, obj.AnchorV, obj.UpAxis, obj.OffsetX.Value,
                         obj.OffsetY.Value, obj.TextAngle.Value, obj.Mirror)
                     obj.FitsFace = -1 if why else 1
@@ -5719,6 +5974,15 @@ class WrappedText:
         jour la mémoire de la face (point, axe, normale, nom)."""
         face = self.findFace(obj)
         edge = self.findEdge(obj, face)
+        if edge is None and getattr(obj, "Centered", False):
+            u, v = faceMiddle(face, obj.AnchorU, obj.AnchorV)
+            if abs(u - obj.AnchorU) > 1e-9 or abs(v - obj.AnchorV) > 1e-9:
+                obj.AnchorU, obj.AnchorV = u, v  # la face a changé : son nouveau milieu
+        if edge is None and getattr(obj, "AnchorPoint", None):
+            place = anchorPlace(face, linkedAnchor(obj.AnchorPoint))
+            if place is not None and (face.valueAt(*place)
+                                      - face.valueAt(obj.AnchorU, obj.AnchorV)).Length > 1e-9:
+                obj.AnchorU, obj.AnchorV = place  # le point d'ancrage a bougé
         u, v = obj.AnchorU, obj.AnchorV
         if edge is None:
             u, v = self.keepOnFace(obj, face)
@@ -5734,7 +5998,9 @@ class WrappedText:
                 obj.FacePoint = face.valueAt(u, v)
                 obj.FaceAxis = surfaceAxis(face.Surface)
                 if hasattr(obj, "FaceNormal"):
-                    obj.FaceNormal = faceNormalAt(face, u, v)
+                    # Celle de la face elle-même : elle sert à la retrouver
+                    n = faceNormalAt(face, u, v)
+                    obj.FaceNormal = -n if getattr(obj, "Flipped", False) else n
             name = obj.Face[1][0] if obj.Face[1] else ""
             if hasattr(obj, "FaceName") and name and not name.startswith("?") \
                     and obj.FaceName != name:
@@ -5875,6 +6141,10 @@ class WrappedTextShape(WrappedText):
         except Exception:
             pass
 
+    def findFace(self, obj):
+        """Face support, vue du côté où sort le texte (voir turnedFace)."""
+        return turnedFace(WrappedText.findFace(self, obj), getattr(obj, "Flipped", False))
+
     def onChanged(self, obj, prop):
         if prop == "Frozen" and not getattr(obj, "Frozen", True) \
                 and "Restore" not in obj.State:
@@ -5884,7 +6154,8 @@ class WrappedTextShape(WrappedText):
     KNOWN_PROPS = {"Face", "Text", "AnchorU", "AnchorV", "UpAxis", "OffsetX", "OffsetY", "Lift",
                    "TextAngle", "Mirror", "Depth", "FacePoint", "FaceAxis", "Edge", "RingCenter", "BandWidth",
                    "RingRadius", "SketchHeight", "FaceNormal", "FitsFace", "FitKey", "FaceName",
-                   "Additive", "Frozen", "SourceKey", "Path", "BodyFrame", "Tilt"}
+                   "Additive", "Frozen", "SourceKey", "Path", "BodyFrame", "Tilt",
+                   "Flipped", "OtherSide", "Centered", "AnchorPoint"}
 
     def unknownProps(self, obj):
         """Propriétés TextSurface que cette version ne connaît pas : texte fait
@@ -6098,6 +6369,8 @@ class WrappedTextShape(WrappedText):
             values.append("{:.9g}".format(value) if isinstance(value, float) else str(value))
         if textTilt(obj):
             values.append("tilt {:.9g}".format(textTilt(obj)))
+        if getattr(obj, "Flipped", False):
+            values.append("flipped")
         return "|".join(values)
 
     def isStale(self, obj):
@@ -6111,7 +6384,8 @@ class WrappedTextShape(WrappedText):
             if obj.SourceKey and obj.SourceKey != self.sourceKey(obj):
                 return True
             src, subs = obj.Face
-            face = src.Shape.getElement((subs[0] if subs else "").lstrip("?"))
+            face = turnedFace(src.Shape.getElement((subs[0] if subs else "").lstrip("?")),
+                              getattr(obj, "Flipped", False))
             if self.noLetters(obj):
                 return True  # la face est peut-être revenue
             sketch, subs = pathLink(obj)
@@ -6124,6 +6398,15 @@ class WrappedTextShape(WrappedText):
                 edge = link[0].Shape.getElement(link[1][0].lstrip("?"))
                 C, n, R, e1, e2 = ringFrame(face, edge)
                 return (C - obj.RingCenter).Length > 1e-6 or abs(R - obj.RingRadius) > 1e-6
+            if getattr(obj, "Centered", False):
+                u, v = faceMiddle(face, obj.AnchorU, obj.AnchorV)
+                if (face.valueAt(u, v) - face.valueAt(obj.AnchorU, obj.AnchorV)).Length > 1e-6:
+                    return True  # le milieu de la face a bougé
+            if getattr(obj, "AnchorPoint", None):
+                place = anchorPlace(face, linkedAnchor(obj.AnchorPoint))
+                if place is not None and (face.valueAt(*place) - face.valueAt(
+                        obj.AnchorU, obj.AnchorV)).Length > 1e-6:
+                    return True  # le point d'ancrage a bougé
             return (face.valueAt(*shownAnchor(obj, face)) - obj.FacePoint).Length > 1e-6
         except Exception:
             # Face introuvable : le calcul la retrouvera (sauf texte déjà sans place)
@@ -6151,6 +6434,7 @@ def catchUpTextShapes(name):
     doc = FreeCAD.listDocuments().get(name)
     if doc is None:
         return 0
+    nestTexts(doc)
     stale = [o for o in doc.Objects if isTextShape(o) and hasattr(o.Proxy, "isStale")
              and o.Proxy.isStale(o)]
     if not stale:
@@ -6193,6 +6477,22 @@ def textTilt(obj):
     return min(max(getattr(obj, "Tilt", 0.0), 0.0), 180.0)
 
 
+def storeSide(obj, flipped, other_side):
+    """Côté d'un texte posé sur une surface seule. Flipped : il sort à l'opposé
+    de la normale de la face. OtherSide : case « de l'autre côté » (par rapport
+    au côté vu à la pose). Ajoutés à l'objet seulement s'ils servent."""
+    for name, value, doc in (
+            ("Flipped", flipped, "The text comes out against the normal of the face"),
+            ("OtherSide", other_side, "Side opposite to the one seen when the text was placed")):
+        if not hasattr(obj, name):
+            if not value:
+                continue
+            obj.addProperty("App::PropertyBool", name, "TextSurface", doc)
+            obj.setEditorMode(name, 1)  # lecture seule : se change avec la macro
+        if getattr(obj, name) != bool(value):
+            setattr(obj, name, bool(value))
+
+
 def setTextParam(obj, key, value):
     """Écrit un réglage des lettres. L'inclinaison n'est ajoutée à l'objet que
     si elle sert : les versions d'avant ne recalculent pas un texte dont elles
@@ -6202,18 +6502,76 @@ def setTextParam(obj, key, value):
             return
         obj.addProperty("App::PropertyFloat", "Tilt", "TextSurface",
                         "Tilt along a straight edge: 0 lying, 90 standing (up to 180)")
+    if key == "Centered" and not hasattr(obj, "Centered"):
+        if not value:
+            return
+        obj.addProperty("App::PropertyBool", "Centered", "TextSurface",
+                        "The text stays in the middle of its face (curved face)")
+    if key == "AnchorPoint" and not hasattr(obj, "AnchorPoint"):
+        if not value:
+            return
+        obj.addProperty("App::PropertyXLinkSub", "AnchorPoint", "TextSurface",
+                        "Point followed by the text (curved face)")
     setattr(obj, key, value)
 
 
+class WrappedTextView:
+    """Range le ShapeString (ou l'esquisse, ou son clone) sous ses lettres dans
+    l'arbre, comme FreeCAD le fait pour un Pad. Affichage seulement : posé par
+    la macro à la création et à l'ouverture, jamais écrit dans le fichier. Une
+    classe inconnue y ferait perdre à FreeCAD l'affichage des lettres (cachées
+    qui redeviennent visibles) sur un ordinateur sans la macro."""
+
+    def __init__(self, vobj):
+        self.Object = vobj.Object
+        vobj.Proxy = self
+
+    def __getattribute__(self, name):
+        # FreeCAD écrit la classe d'un objet qui a un « __module__ » ; sans
+        # lui, seulement la valeur de dumps : 0, comme avant cette classe
+        if name == "__module__":
+            raise AttributeError(name)
+        return object.__getattribute__(self, name)
+
+    def attach(self, vobj):
+        self.Object = vobj.Object
+
+    def claimChildren(self):
+        """Toujours montré ici, même si son dossier ou son Body le montre aussi :
+        c'est le même objet, et on ne croit pas qu'il manque."""
+        text = getattr(self.Object, "Text", None)
+        return [text] if text is not None else []
+
+    def dumps(self):
+        return 0
+
+    def loads(self, state):
+        return None
+
+
+def nestTexts(doc):
+    """Textes du document rangés sous leurs lettres (voir WrappedTextView)."""
+    if not FreeCAD.GuiUp:
+        return
+    gui = FreeCADGui.getDocument(doc.Name)
+    modified = gui.Modified
+    for obj in doc.Objects:
+        if isTextShape(obj) and type(obj.ViewObject.Proxy) is not WrappedTextView:
+            WrappedTextView(obj.ViewObject)
+    if gui.Modified != modified:
+        gui.Modified = modified  # rien n'a changé dans le fichier
+
+
 def makeTextShape(doc, name, additive, face_obj, face_name, text_obj, edge_name=None,
-                  module=None, path_obj=None, path_subs=None, **params):
+                  module=None, path_obj=None, path_subs=None, flipped=False,
+                  other_side=False, **params):
     """Lettres d'un texte enroulé (WrappedTextShape), à ranger dans un Booléen.
     module : la copie de la macro, d'où vient la classe (pour que FreeCAD la
     retrouve à la réouverture du fichier)."""
     obj = doc.addObject("Part::FeaturePython", name)
     (module.WrappedTextShape if module is not None else WrappedTextShape)(obj)
     if FreeCAD.GuiUp:
-        obj.ViewObject.Proxy = 0
+        (module.WrappedTextView if module is not None else WrappedTextView)(obj.ViewObject)
     obj.Face = (face_obj, [face_name])
     if edge_name:
         obj.Edge = (face_obj, [edge_name])
@@ -6221,6 +6579,7 @@ def makeTextShape(doc, name, additive, face_obj, face_name, text_obj, edge_name=
     obj.Additive = additive
     if path_obj is not None:
         obj.Path = (path_obj, list(path_subs or []))
+    storeSide(obj, flipped, other_side)
     for key, val in params.items():
         setTextParam(obj, key, val)
     rememberBand(obj)
@@ -6559,6 +6918,16 @@ def centrePointOf(obj):
     return None
 
 
+def anchorOf(obj):
+    """Point suivi par un texte plat, (objet, sommet), ou None (texte attaché
+    au centre de sa face) : c'est là que son point de référence est attaché."""
+    pt = centrePointOf(obj)
+    try:
+        return linkedAnchor(pt.AttachmentSupport[0])
+    except Exception:
+        return None
+
+
 def setFlatSupport(obj, src, face_name):
     """Change la face d'un objet attaché (texte réparé) en gardant son mode :
     le point du centre suit la nouvelle face."""
@@ -6566,7 +6935,8 @@ def setFlatSupport(obj, src, face_name):
     if pt is None:
         obj.AttachmentSupport = [(src, face_name)]
         return
-    pt.AttachmentSupport = [(src, face_name)]
+    if anchorOf(obj) is None:  # (un texte ancré garde son point)
+        pt.AttachmentSupport = [(src, face_name)]
     pt.recompute()  # sa forme (le point) sert à l'attache de obj
     obj.AttachmentSupport = [(src, face_name), (pt, "")]
 
@@ -6591,11 +6961,12 @@ def moveFlatSupport(obj, src, face_name):
     place(obj)
 
 
-def attachAtFaceCentre(obj, body, point=None):
+def attachAtFaceCentre(obj, body, point=None, anchor=None):
     """obj (ShapeString, esquisse ou clone), attaché en FlatFace à sa face et
     bien placé, passe sur l'attache au centre de la face sans bouger. point :
     point de référence à réutiliser (texte déjà attaché ainsi), sinon créé
-    dans le Body, caché. Seul le placement d'attache est recalculé
+    dans le Body, caché. anchor : point à suivre (objet, sommet) au lieu du
+    centre de la face. Seul le placement d'attache est recalculé
     (positionBySupport) : pas le texte lui-même, qui peut être long."""
 
     def place(o):
@@ -6618,8 +6989,16 @@ def attachAtFaceCentre(obj, body, point=None):
         point = body.newObject("PartDesign::Point", "TextCentre")
     point.Label = obj.Label + "_Centre"
     point.MapMode = "Deactivated"
-    point.AttachmentSupport = [(src, face_name)]
-    point.MapMode = "CenterOfMass"
+    if anchor is None:
+        point.AttachmentSupport = [(src, face_name)]
+        point.MapMode = "CenterOfMass"
+    elif src.TypeId == "PartDesign::Body":
+        # Texte rangé hors du Body : point pris par le même chemin que la face
+        point.AttachmentSupport = [(src, anchor[0].Name + "." + anchor[1])]
+        point.MapMode = "CenterOfMass"
+    else:
+        point.AttachmentSupport = [anchor]
+        point.MapMode = "CenterOfMass" if anchor[1] else "ObjectOrigin"
     point.Visibility = False
     point.recompute()  # sa forme (le point) sert à l'attache de obj
     obj.MapMode = "Deactivated"
@@ -6814,12 +7193,12 @@ def _supportKey(support):
 
 def needsSketchCopy(sketch, body, curved):
     """L'esquisse doit-elle être posée par une copie liée ? Oui si elle est
-    dans un autre Body, ou si elle sert déjà (sauf enroulée dans son propre
-    Body : un texte enroulé ne lit que son dessin, pas sa position)."""
+    dans un autre Body, ou si elle sert déjà (sauf enroulée : un texte enroulé
+    ne lit que son dessin, pas sa position)."""
     sk_body = sketchBodyOf(sketch)
     if sk_body is not None and sk_body is not body:
         return True
-    if curved and sk_body is body:
+    if curved:
         return False
     return bool(sketchUsers(sketch))
 
@@ -7140,6 +7519,109 @@ class EdgePicker(QtGui.QDialog):
         event.accept()
 
 
+def isShown(obj):
+    """Objet visible, conteneurs (Body, Part) compris."""
+    while obj is not None:
+        if not obj.Visibility:
+            return False
+        obj = partHolderOf(obj)
+    return True
+
+
+PICK_DISTANCE = 30  # pixels entre le clic et le point le plus proche
+
+
+class PointPicker(QtCore.QObject):
+    """Choix d'un point dans la vue 3D : les points possibles sont affichés en
+    orange, et un clic gauche prend le plus proche à l'écran. Un point posé
+    dans le plan d'une face est presque impossible à sélectionner avec
+    FreeCAD. points : [(position globale, référence)] ; normal : normale
+    de la face ; on_pick(point ou None si le clic est trop loin)."""
+
+    def __init__(self, doc, points, center, normal, on_pick, on_stop):
+        super(PointPicker, self).__init__()
+        self.points, self.center, self.normal = points, center, normal
+        self.on_pick, self.on_stop = on_pick, on_stop
+        self.pressed = None
+        self.marks = None
+        self.ports = []
+        self.view = FreeCADGui.getDocument(doc.Name).ActiveView
+        area = FreeCADGui.getMainWindow().findChild(QtGui.QMdiArea)
+        window = area.activeSubWindow() if area is not None else None
+        for v in window.findChildren(QtGui.QGraphicsView) if window is not None else []:
+            self.ports.append(v.viewport())
+        if not self.ports:
+            raise ValueError("no 3D view")
+        self.marks = doc.addObject("Part::Feature", "TS_ChoixPoint")
+        # De part et d'autre de la face, pour être visibles des deux côtés
+        self.marks.Shape = Part.Compound([Part.Vertex(p + normal * d) for p, _ in points
+                                          for d in (-0.05, 0.05)])
+        self.marks.ViewObject.PointSize = 9
+        self.marks.ViewObject.PointColor = (1.0, 0.45, 0.0)
+        try:
+            self.marks.ViewObject.ShowInTree = False
+            self.marks.ViewObject.Selectable = False
+        except Exception:
+            pass
+        self.marks.purgeTouched()
+        for port in self.ports:
+            port.installEventFilter(self)
+
+    def stop(self):
+        for port in self.ports:
+            try:
+                port.removeEventFilter(self)
+            except Exception:
+                pass
+        self.ports = []
+        marks, self.marks = self.marks, None
+        try:
+            if marks is not None:
+                marks.Document.removeObject(marks.Name)
+        except Exception:
+            pass  # document fermé
+
+    def eventFilter(self, port, event):
+        """Le clic suit son cours : seule sa place est lue (la vue se tourne
+        comme d'habitude, un glissement n'est pas un clic)."""
+        try:
+            kind = event.type()
+            if kind == QtCore.QEvent.MouseButtonPress and event.button() == QtCore.Qt.LeftButton:
+                self.pressed = event.pos()
+            elif kind == QtCore.QEvent.MouseButtonRelease \
+                    and event.button() == QtCore.Qt.LeftButton and self.pressed is not None:
+                moved = (event.pos() - self.pressed).manhattanLength()
+                self.pressed = None
+                if moved <= 4:
+                    ratio = port.devicePixelRatioF()
+                    x = event.pos().x() * ratio
+                    y = (port.height() - 1 - event.pos().y()) * ratio
+                    found = self.nearest(x, y, PICK_DISTANCE * ratio)
+                    # Après le clic : FreeCAD finit d'abord sa sélection
+                    QtCore.QTimer.singleShot(0, lambda: self.on_pick(found))
+            elif kind in (QtCore.QEvent.KeyPress, QtCore.QEvent.ShortcutOverride) \
+                    and event.key() == QtCore.Qt.Key_Escape:
+                QtCore.QTimer.singleShot(0, self.on_stop)
+                return True
+        except Exception as e:
+            FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(e))
+        return False
+
+    def nearest(self, x, y, reach):
+        """Point le plus proche à l'écran ; plusieurs au même endroit (l'un
+        sous l'autre) : le plus près de la face."""
+        best = None
+        for p, ref in self.points:
+            px, py = self.view.getPointOnViewport(p)
+            d = math.hypot(px - x, py - y)
+            if d > reach:
+                continue
+            key = (round(d / 3.0), abs((p - self.center).dot(self.normal)))
+            if best is None or key < best[0]:
+                best = (key, (p, ref))
+        return best[1] if best is not None else None
+
+
 class DocumentCloseWatch(object):
     """Ferme une fenêtre de la macro quand on ferme son document : elle ne
     doit plus y toucher (FreeCAD 1.1 plante sinon à sa fermeture)."""
@@ -7341,6 +7823,12 @@ class TextSurfaceApp:
         self.partBase = None
         self.partShown = []  # objets visibles cachés le temps de voir le résultat
         self.editAlone = False  # texte modifié livré seul (sans Fusion)
+        # Surface seule (sans matière) : texte toujours livré seul. flipped : il
+        # sort à l'opposé de la normale de la face ; otherSide : case « de
+        # l'autre côté », par rapport au côté vu à la pose
+        self.bare = False
+        self.flipped = False
+        self.otherSide = False
         self.nouvelleShapeString = None
         self.previewObj = None
         self.FichierPoliceDeCaracteres = None
@@ -7352,8 +7840,17 @@ class TextSurfaceApp:
         self.bandKept = None  # texte rouvert, largeur de la face changée depuis
         self.pathPick = None
         self.sketchPicks = []
+        self.pointPicks = []
         # Face plane : point cliqué (repère du Body), où centrer le texte
         self.flatPoint = None
+        self.flatExact = False  # point choisi (sommet, centre), pas un simple clic
+        # Point sélectionné avec la face, où placer le texte (repère du document)
+        self.exactPoint = None
+        self.centered = False  # case « Centré sur la face »
+        self.anchorRef = None  # ce point : (objet, sommet), si le texte peut le suivre
+        self.anchored = False  # case « Ancré au point »
+        self.placeAnchored = False  # le texte était-il ancré avant d'être centré ?
+        self.place = None  # endroit d'avant la case cochée, repris si on la décoche
         # Mode face courbe (cylindre / cône)
         self.curved = False
         self.anchorU = 0.0
@@ -7401,6 +7898,182 @@ class TextSurfaceApp:
             holder.addObject(obj)
 
     # ------------------------------------------------
+    # Côté du texte (surface seule)
+    # ------------------------------------------------
+    def supportFace(self):
+        """Face support, vue du côté où sort le texte (voir turnedFace)."""
+        return turnedFace(self.selObj.Shape.getElement(self.nomFace), self.flipped)
+
+    def chooseSide(self, picked_local=None):
+        """Surface seule : le texte sort du côté tourné vers l'écran. Sur un
+        solide, toujours vers l'extérieur de la matière."""
+        self.bare = isBareSupport(self.selObj, self.bodyOfFace)
+        self.otherSide = False
+        self.flipped = self.bare and facesAway(
+            self.selObj.Shape.getElement(self.nomFace), picked_local, self.framePlacement())
+
+    def turnOver(self):
+        """Fait passer le texte de l'autre côté de la surface, sur place : le
+        haut des lettres reste en haut, le sens de lecture s'inverse (la fenêtre
+        change donc le signe de l'Offset X et de la rotation)."""
+        border = self.pathSel is not None and isEdgePath(self.pathSel[0])
+
+        def frame():
+            face = self.supportFace()
+            return PathFrame(face, pathWire(self.pathSel[0], self.selObj, self.pathSel[1],
+                                            None, face)[0])
+        if border:
+            f = frame()
+            point = f.at(self.anchorU * f.length)[0]
+        self.flipped = not self.flipped
+        if border:
+            # Bord parcouru avec la face à gauche : dans l'autre sens maintenant
+            self.anchorU = pathFractionAt(frame(), point)
+        elif self.pathSel is not None:
+            self.upAxis = "+P" if self.upAxis == "-P" else "-P"
+        elif self.ringEdge:
+            self.anchorU = -self.anchorU  # angle compté dans l'autre sens
+        elif not self.curved:
+            half_turn = FreeCAD.Placement(FreeCAD.Vector(),
+                                          FreeCAD.Rotation(FreeCAD.Vector(0, 1, 0), 180))
+            self.baseOffset = self.baseOffset.multiply(half_turn)
+            self.sketchBase = self.sketchBase.multiply(half_turn)
+            self.normalLocal = -self.normalLocal
+
+    def moveAnchor(self, point=None):
+        """Place le texte exactement sur un point (repère de travail), ramené
+        sur la face, ou au milieu de la face (point None) ; son orientation ne
+        change pas. Retourne un message si c'est impossible, sinon None."""
+        face = self.supportFace()
+        if point is None and not self.centered:
+            if self.curved:
+                self.place = face.valueAt(self.anchorU, self.anchorV)
+            else:
+                self.place = self.flatOrigin()
+            self.placeAnchored = self.anchored
+        if self.ringEdge:
+            if point is not None:
+                self.anchorU = ringAnchor(face, self.ringEdgeShape(), self.upAxis, point)
+        elif self.pathSel is not None:
+            if point is not None:
+                frame = PathFrame(face, pathWire(self.pathSel[0], self.selObj, self.pathSel[1],
+                                                 None, face)[0])
+                self.anchorU = pathFractionAt(frame, point)
+        elif self.curved:
+            if point is None:
+                u, v = faceMiddle(face, self.anchorU, self.anchorV)
+            else:
+                u, v = face.Surface.parameter(nearestOnFace(face, point))
+            if onSurfaceAxis(face.Surface, u, v):
+                msg = tr("wrap_axis_msg")
+                return msg[0].upper() + msg[1:]
+            self.anchorU, self.anchorV = u, v
+        else:
+            center, n = faceCenterAndNormal(face)
+            p = center if point is None else point - n * (point - center).dot(n)
+            self.flatPoint, self.flatExact = p, True
+            ss = self.nouvelleShapeString
+            if ss is not None:
+                recomputeIfNeeded(ss)
+                attach = ss.Placement.multiply(ss.AttachmentOffset.inverse())
+                place = attach.multiply(self.baseOffset)
+                self.baseOffset = attach.inverse().multiply(FreeCAD.Placement(p, place.Rotation))
+            self.sketchBase = FreeCAD.Placement(p, self.sketchBase.Rotation)
+        self.centered = point is None
+        return None
+
+    def pointChoices(self):
+        """Points où placer le texte : [(position globale, référence)]. Points
+        des esquisses visibles, points de référence visibles, sommets de la
+        face."""
+        found = []
+
+        def add(obj, sub, p):
+            if all((p - q[0]).Length > 1e-6 for q in found):
+                found.append((p, (obj, sub)))
+        for obj in self.doc.Objects:
+            sketch = isSketch(obj) and obj is not self.sketch
+            datum = obj.TypeId in ("PartDesign::Point", "Part::DatumPoint")
+            if not (sketch or datum) or not isShown(obj):
+                continue
+            pl = frameOf(partHolderOf(obj))
+            for i in range(1, len(obj.Shape.Vertexes) + 1) if sketch else [0]:
+                ref = (obj, "Vertex%d" % i if sketch else "")
+                p = anchorLocal(ref)
+                if p is not None:
+                    add(obj, ref[1], pl.multVec(p))
+        pl = self.framePlacement()
+        for v in self.supportFace().Vertexes:
+            for i, w in enumerate(self.selObj.Shape.Vertexes, 1):
+                if w.isSame(v):
+                    add(self.selObj, "Vertex%d" % i, pl.multVec(v.Point))
+                    break
+        return found
+
+    def cannotFollow(self):
+        """Pourquoi le texte ne peut pas suivre le point sélectionné (clé du
+        message), ou None s'il le peut."""
+        if self.anchorRef is None:
+            return "anchor_impossible"
+        obj = self.anchorRef[0]
+        if partHolderOf(obj) is not self.frameObj():
+            return "anchor_other_frame"
+        if not keepsItsVertices(obj):
+            return "anchor_vertex"
+        # Point qui dépend du texte (ou du dessin posé) : il tournerait en rond
+        own = [self.sketch, self.pendingSketch]
+        if self.edit is not None:
+            if self.edit["kind"] == "frozen":
+                return "anchor_impossible"
+            own += [self.edit.get(k) for k in ("feature", "tool", "ss")]
+        for o in [obj] + list(obj.OutListRecursive):
+            if any(o is x for x in own):
+                return "anchor_impossible"
+        return None
+
+    def followedAnchor(self):
+        """Point que le texte suit, (objet, sommet), ou None."""
+        if not self.anchored or self.ringEdge or self.pathSel is not None or self.cannotFollow():
+            return None
+        return self.anchorRef
+
+    def followedLink(self):
+        """Le même, tel qu'une propriété de lien l'attend."""
+        ref = self.followedAnchor()
+        return None if ref is None else (ref[0], [ref[1]])
+
+    def isOnAnchor(self):
+        """Le texte part-il en ce moment du point d'ancrage ?"""
+        p = anchorLocal(self.anchorRef)
+        if p is None:
+            return False
+        face = self.supportFace()
+        if self.curved:
+            return (nearestOnFace(face, p) - face.valueAt(self.anchorU, self.anchorV)).Length < 1e-5
+        n = faceCenterAndNormal(face)[1]
+        d = self.flatOrigin() - p
+        return (d - n * d.dot(n)).Length < 1e-5
+
+    def flatOrigin(self):
+        """Face plane : point de la face où le texte est placé, sans ses décalages."""
+        ss = self.nouvelleShapeString
+        if self.sketch is not None or ss is None:
+            return self.sketchBase.Base
+        recomputeIfNeeded(ss)
+        return ss.Placement.multiply(ss.AttachmentOffset.inverse()).multiply(self.baseOffset).Base
+
+    def isCentered(self, tool=None):
+        """Le texte modifié est-il centré sur sa face ? Face plane : son point
+        d'accroche est le centre de gravité (il y est attaché, donc le suit)."""
+        if self.ringEdge or self.pathSel is not None:
+            return False
+        if self.curved:
+            return bool(getattr(tool, "Centered", False))
+        c, n = faceCenterAndNormal(self.supportFace())
+        d = self.flatOrigin() - c
+        return (d - n * d.dot(n)).Length < 1e-5
+
+    # ------------------------------------------------
     # Placement du texte
     # ------------------------------------------------
     def setupAttachment(self, base=None, base_attach=None):
@@ -7411,7 +8084,7 @@ class TextSurfaceApp:
         base_attach du texte d'origine (attache au centre, ou FlatFace d'un
         texte ancien) : il est ramené au repère FlatFace de travail."""
         ss = self.nouvelleShapeString
-        face = self.selObj.Shape.getElement(self.nomFace)
+        face = self.supportFace()
         _, self.normalLocal = faceCenterAndNormal(face)
 
         ss.MapReversed = False
@@ -7426,7 +8099,8 @@ class TextSurfaceApp:
             self.baseOffset = base
         else:
             # Placement final = placement d'attache * offset
-            desired = computeTextPlacement(face, getViewUp(self.frameObj()), self.flatPoint)
+            desired = computeTextPlacement(face, getViewUp(self.frameObj()), self.flatPoint,
+                                               self.flatExact)
             self.baseOffset = ss.Placement.inverse().multiply(desired)
 
     def setUserOffset(self, x, y, z, angle, mirror, lift=0.0):
@@ -7459,7 +8133,7 @@ class TextSurfaceApp:
             return False
         try:
             src, subs = self.pathSel
-            face = self.selObj.Shape.getElement(self.nomFace)
+            face = self.supportFace()
             return PathFrame(face, pathWire(src, self.selObj, subs, None, face)[0]).isStraight()
         except Exception:
             return False
@@ -7498,7 +8172,7 @@ class TextSurfaceApp:
     def attachFlatAtCentre(self, ss, point=None):
         """Texte validé sur face plane : passe sur l'attache au centre de la
         face (voir attachAtFaceCentre) ; baseOffset devient relatif à elle."""
-        attachAtFaceCentre(ss, self.frameObj(), point)
+        attachAtFaceCentre(ss, self.frameObj(), point, anchor=self.followedAnchor())
         self.baseOffset = ss.AttachmentOffset.multiply(self.flatUserPlacement().inverse())
 
     def sketchScale(self):
@@ -7595,6 +8269,8 @@ class TextSurfaceApp:
             Depth=d.padSpin.value() if additive else d.cavitySpin.value(),
             SketchHeight=self.sketchHeight if self.sketch is not None else 0.0,
             Tilt=d.tiltSpin.value() if additive and self.onStraightBorder() else 0.0,
+            Centered=self.centered and not self.ringEdge and self.pathSel is None,
+            AnchorPoint=self.followedLink(),
         ), additive
 
     def overflowMessage(self):
@@ -7603,7 +8279,7 @@ class TextSurfaceApp:
         if self.pathSel is not None:
             try:
                 p, _ = self.wrapParams()
-                face = self.selObj.Shape.getElement(self.nomFace)
+                face = self.supportFace()
                 out = pathOverflows(face, self.selObj, self.pathSel[0], self.pathSel[1],
                                     flatTextShape(self.wrapSource(), p["SketchHeight"]), p)
             except Exception:
@@ -7613,7 +8289,7 @@ class TextSurfaceApp:
             return None
         try:
             p, _ = self.wrapParams()
-            face = self.selObj.Shape.getElement(self.nomFace)
+            face = self.supportFace()
             why = textOverflow(face, flatTextShape(self.wrapSource(), p["SketchHeight"]),
                                p["AnchorU"], p["AnchorV"], p["UpAxis"], p["OffsetX"],
                                p["OffsetY"], p["TextAngle"], p["Mirror"])
@@ -7643,7 +8319,7 @@ class TextSurfaceApp:
         """Volume du texte (ou du dessin) enroulé, avec les réglages de la
         fenêtre, dans le repère du Body. Lève une exception s'il est impossible."""
         p, additive = self.wrapParams()
-        face = self.selObj.Shape.getElement(self.nomFace)
+        face = self.supportFace()
         if self.pathSel is not None:
             shape = flatTextShape(self.wrapSource(), p["SketchHeight"])
             raw = self.keptOffset(p)
@@ -7684,7 +8360,7 @@ class TextSurfaceApp:
         if self.pathSel is not None:
             path = pathSignature(self.pathSel[0]) + "|" + ",".join(self.pathSel[1])
         source = self.wrapSource()
-        return (tuple(sorted((k, repr(v)) for k, v in p.items())), additive, self.nomFace,
+        return (tuple(sorted((k, repr(v)) for k, v in p.items())), additive, self.nomFace, self.flipped,
                 self.ringEdge or "", textSignature(source), lineLayout(source), path)
 
     def wrapError(self):
@@ -7856,18 +8532,18 @@ class TextSurfaceApp:
                 tool = self.sketchTool(depth)
             else:
                 tool = self.flatTextTool(depth)
-            base_obj = self.resultBase()
-            base = base_obj.Shape.copy()
-            if self.partMode:
-                # Objet Part : sa forme est dans le repère de son conteneur
-                base.Placement = pl_body_global.multiply(base.Placement)
-            else:
-                base.Placement = pl_body_global.multiply(
-                    shapeToBody(base_obj, body)).multiply(base.Placement)
             alone = self.isAlone()
             if alone:
                 result = tool  # texte seul : la pièce reste telle quelle, à côté
             else:
+                base_obj = self.resultBase()
+                base = base_obj.Shape.copy()
+                if self.partMode:
+                    # Objet Part : sa forme est dans le repère de son conteneur
+                    base.Placement = pl_body_global.multiply(base.Placement)
+                else:
+                    base.Placement = pl_body_global.multiply(
+                        shapeToBody(base_obj, body)).multiply(base.Placement)
                 result = combineWithBase(base, tool, depth > 0, temporaryShapeStore(self.doc),
                                          cleaned)
         except Exception as e:
@@ -8088,7 +8764,8 @@ class TextSurfaceApp:
                 path_obj, path_subs = self.pathSel if self.pathSel is not None else (None, None)
                 tool = makeTextShape(self.doc, "Shape", additive, self.selObj, self.nomFace, ss,
                                      edge_name=self.ringEdge, module=module, path_obj=path_obj,
-                                     path_subs=path_subs, **p)
+                                     path_subs=path_subs, flipped=self.flipped,
+                                     other_side=self.otherSide, **p)
                 self.pendingFrozen = (tool, self.dlg.frozenCheck.isChecked())
             else:
                 # Copie de la macro impossible : volume calculé une fois
@@ -8110,12 +8787,14 @@ class TextSurfaceApp:
             values = dict(self.flatParams(), TSKind="sketch", BaseOffset=sketch_offset,
                           SketchCenter=self.sketchCenter, Additive=additive)
             storeProps(tool, PART_SKETCH_PROPS, values)
+            storeSide(tool, self.flipped, self.otherSide)
         elif not self.curved:
             # Attache au centre de la face, comme dans un Body (point Part)
             self.attachFlatAtCentre(ss)
             if tool is not None:
                 # Réglages gardés, pour modifier le texte plus tard
                 storeProps(tool, PART_FLAT_PROPS, dict(self.flatParams(), Additive=additive))
+                storeSide(tool, self.flipped, self.otherSide)
         alone = self.dlg.aloneCheck.isChecked()
         if tool is not None:
             if isShapeString(ss):
@@ -8183,7 +8862,7 @@ class TextSurfaceApp:
         local = self.userPl.multiply(self.sketchOffset())
         holder.AttachmentOffset = base.multiply(local)
         holder.recompute()
-        attachAtFaceCentre(holder, self.partHolder)
+        attachAtFaceCentre(holder, self.partHolder, anchor=self.followedAnchor())
         base = holder.AttachmentOffset.multiply(local.inverse())
         self.applyPartResult(holder, mirror, sketch=sk, labels=labels, sketch_offset=base)
 
@@ -8217,7 +8896,8 @@ class TextSurfaceApp:
                 path_obj, path_subs = self.pathSel if self.pathSel is not None else (None, None)
                 tool = makeTextShape(self.doc, "Shape", additive, self.selObj, self.nomFace, ss,
                                      edge_name=self.ringEdge, module=module, path_obj=path_obj,
-                                     path_subs=path_subs, **p)
+                                     path_subs=path_subs, flipped=self.flipped,
+                                     other_side=self.otherSide, **p)
                 tool.addProperty("App::PropertyLink", "BodyFrame", "TextSurface",
                                  "Body whose placement the letters follow (text alone, kept "
                                  "outside the Body)")
@@ -8248,12 +8928,12 @@ class TextSurfaceApp:
                 ss.AttachmentOffset = ss.Placement.inverse().multiply(
                     to_holder.multiply(self.sketchBase)).multiply(local)
                 ss.recompute()
-                attachAtFaceCentre(ss, holder)
+                attachAtFaceCentre(ss, holder, anchor=self.followedAnchor())
                 sketch_base = ss.AttachmentOffset.multiply(local.inverse())
             else:
                 ss.AttachmentSupport = [(body, sub)]
                 recomputeIfNeeded(ss)
-                attachAtFaceCentre(ss, holder)
+                attachAtFaceCentre(ss, holder, anchor=self.followedAnchor())
                 self.baseOffset = ss.AttachmentOffset.multiply(self.flatUserPlacement().inverse())
             if self.dlg.padCheck.isChecked() or self.dlg.cavityCheck.isChecked():
                 additive = self.dlg.padCheck.isChecked()
@@ -8275,6 +8955,7 @@ class TextSurfaceApp:
                     storeProps(tool, PART_SKETCH_PROPS, values)
                 else:
                     storeProps(tool, PART_FLAT_PROPS, dict(self.flatParams(), Additive=additive))
+                storeSide(tool, self.flipped, self.otherSide)
         if tool is not None:
             if isShapeString(ss):
                 ss.Label = labels["text"]
@@ -8310,20 +8991,20 @@ class TextSurfaceApp:
         return True
 
     def applySketchWrapResult(self):
-        """Esquisse enroulée sur une face courbe, en une seule transaction :
-        l'esquisse va dans le Body (sans être cachée), puis le texte enroulé, figé ou
-        attaché, la prend comme source à la place d'un ShapeString. Une
-        esquisse d'un autre Body, ou déjà utilisée hors d'un Body, reste où
-        elle est : le texte enroulé lit un clone."""
+        """Esquisse enroulée sur une face courbe, en une seule transaction : le
+        texte enroulé la prend comme source à la place d'un ShapeString. Elle
+        reste où elle est, visible ou non : seul son dessin est lu. Une
+        esquisse d'un autre Body est lue par un clone."""
         sk = self.sketch
         p, additive = self.wrapParams()
         labels = useLabels(self.doc, sk.Label, additive)
         self.startSketchTransaction()
-        if needsSketchCopy(sk, self.bodyOfFace, curved=True):
+        frozen = loadWrapModule() is None  # texte figé : un objet du Body
+        if needsSketchCopy(sk, self.bodyOfFace, curved=not frozen):
             src = makeSketchCopy(sk, self.bodyOfFace, labels["copy"])
         else:
             src = sk
-            if self.sketchIntoBody() and sk.MapMode != "Deactivated":
+            if frozen and self.sketchIntoBody() and sk.MapMode != "Deactivated":
                 # Son ancienne attache visait un objet hors du Body (refusé par
                 # FreeCAD) ; son placement ne compte pas pour un dessin enroulé.
                 sk.MapMode = "Deactivated"
@@ -8362,7 +9043,7 @@ class TextSurfaceApp:
         # Placement d'attache (sans décalage) * décalage = placement voulu
         base = holder.Placement.inverse().multiply(self.sketchBase)
         holder.AttachmentOffset = base.multiply(local)
-        attachAtFaceCentre(holder, body, point)
+        attachAtFaceCentre(holder, body, point, anchor=self.followedAnchor())
         return holder.AttachmentOffset.multiply(local.inverse())
 
     def applySketchResult(self):
@@ -8400,7 +9081,7 @@ class TextSurfaceApp:
         holder.recompute()
         # Attache au centre de la face (suit un dessin de base déplacé) ; le
         # décalage mémorisé est relatif à elle
-        attachAtFaceCentre(holder, body)
+        attachAtFaceCentre(holder, body, anchor=self.followedAnchor())
         base = holder.AttachmentOffset.multiply(local.inverse())
         profile = holder
         if d.padCheck.isChecked():
@@ -8451,6 +9132,10 @@ class TextSurfaceApp:
             ss.Label = labels["text"]
         if ss is not self.sketch:
             ss.Visibility = False  # ShapeString ou clone : cachés ; l'esquisse, non
+            if partHolderOf(ss) is self.bodyOfFace:
+                # Hors du Body, comme un texte seul : il n'apparaît dans l'arbre
+                # que sous ses lettres (voir WrappedTextView)
+                self.bodyOfFace.removeObject(ss)
         return boolean
 
     def applyPendingFrozen(self):
@@ -8466,7 +9151,7 @@ class TextSurfaceApp:
         Uniquement des objets FreeCAD standard : le fichier fonctionne partout,
         mais le texte ne suit pas une modification de la pièce. Le ShapeString
         est gardé (caché) avec ses réglages, pour pouvoir modifier le texte."""
-        face = self.selObj.Shape.getElement(self.nomFace)
+        face = self.supportFace()
         shape_obj = self.doc.addObject("Part::Feature", "Shape")
         shape_obj.Label = labels["shape"]
         shape_obj.Visibility = False
@@ -8599,7 +9284,7 @@ class TextSurfaceApp:
         """Largeur de la face le long du bord suivi (None : pas de limite)."""
         try:
             src, subs = self.pathSel
-            face = self.selObj.Shape.getElement(self.nomFace)
+            face = self.supportFace()
             frame = PathFrame(face, pathWire(src, self.selObj, subs, None, face)[0])
             return bandWidth(face, frame, self.anchorU * frame.length)
         except Exception:
@@ -8633,7 +9318,7 @@ class TextSurfaceApp:
         quand la face n'a pas de cercle voisin). height : hauteur à prendre
         à la place de celle du dessin actuel (taille en cours de saisie)."""
         if face is None:
-            face = self.selObj.Shape.getElement(self.nomFace)
+            face = self.supportFace()
         edge = self.ringEdgeShape()
         band = ringSide(face, edge)
         offset = ringDefaultOffset(face, edge, band,
@@ -8678,7 +9363,7 @@ class TextSurfaceApp:
         leurs traits). after_update : la macro vient de recalculer des
         textes, les éléments sélectionnés sont retrouvés par le point cliqué
         (voir relocatedElement)."""
-        texts, faces, edges, sketches = [], [], [], []
+        texts, faces, edges, sketches, anchors = [], [], [], [], []
         self.sketchPicks = []
 
         def addText(rec):
@@ -8696,6 +9381,15 @@ class TextSurfaceApp:
                             and getattr(parent, "BaseFeature", None) is obj:
                         obj = parent
                         break
+            # Points où placer le texte : sommets, points d'esquisse ou de référence
+            found = [selectedPoint(obj, sub, p) for sub, p in
+                     zip(subs, list(sel.PickedPoints) + [None] * len(subs))] \
+                if subs else [selectedPoint(obj)]
+            for i, p in enumerate(found):
+                if p is not None and all((p - q[0]).Length > 1e-6 for q in anchors):
+                    anchors.append((p, pointRef(obj, subs[i] if subs else "", p)))
+            if found and all(p is not None for p in found):
+                continue  # rien d'autre de sélectionné sur cet objet
             if isSketch(obj):
                 if obj not in sketches:
                     sketches.append(obj)
@@ -8739,6 +9433,7 @@ class TextSurfaceApp:
                     addText(rec)
                 else:
                     faces.append((obj, sub, pt))
+        self.pointPicks = anchors
         return texts, faces, edges, sketches
 
     def textAtPoint(self, obj, sub, pt):
@@ -8830,7 +9525,7 @@ class TextSurfaceApp:
             if self.findBodyOf(obj) is not body:
                 raise ValueError(tr("other_body_msg"))
             return obj, sub, pt
-        if self.findBodyOf(obj) is not None or not isPartSolid(obj) \
+        if self.findBodyOf(obj) is not None or not isPartSupport(obj) \
                 or partHolderOf(obj) is not partHolderOf(tool):
             raise ValueError(tr("other_body_msg"))
         after = obj is feat or obj is tool or feat in obj.OutListRecursive \
@@ -8966,7 +9661,7 @@ class TextSurfaceApp:
             else:
                 src, face, name, changed = frozenFace(feat)
                 self.selObj, self.nomFace = src, name
-            face = self.selObj.Shape.getElement(self.nomFace)
+            face = self.supportFace()
         except Exception as e:
             msg = str(e)
             if rec["kind"] == "frozen" and target is None:
@@ -8977,6 +9672,15 @@ class TextSurfaceApp:
             # La même face, re-cliquée, garde le réglage d'origine
             cur = self.currentSupport(rec)
             same_face = cur is not None and cur[0] is self.selObj and cur[1] == self.nomFace
+        self.chooseSide(picked_local)
+        if same_face:
+            # Côté choisi à la pose : la vue n'y change plus rien
+            self.flipped = bool(getattr(tool, "Flipped", False))
+            self.otherSide = bool(getattr(tool, "OtherSide", False))
+        elif self.bare and not (self.editAlone and rec["additive"]):
+            self.warn(tr("fused_to_surface_msg"))
+            return
+        face = self.supportFace()
         if ring:
             # Arête suivie : celle sélectionnée, sinon celle du texte (même face)
             try:
@@ -9085,7 +9789,8 @@ class TextSurfaceApp:
                         frameOf(partHolderOf(ss))).multiply(attach)
                 self.sketchBase = attach.multiply(values["BaseOffset"])
             else:
-                self.sketchBase = computeTextPlacement(face, getViewUp(self.frameObj()), self.flatPoint)
+                self.sketchBase = computeTextPlacement(face, getViewUp(self.frameObj()), self.flatPoint,
+                                               self.flatExact)
                 values.update(OffsetX=0.0, OffsetY=0.0)
             self.sketchHeight = values["SketchHeight"]
             self.setUserOffset(values["OffsetX"], values["OffsetY"], values["Lift"],
@@ -9109,10 +9814,21 @@ class TextSurfaceApp:
         if self.nouvelleShapeString is not None:
             recomputeIfNeeded(self.nouvelleShapeString)
 
+        if self.exactPoint is None and same_face:
+            # Texte ancré : son point, s'il existe encore
+            ref = linkedAnchor(getattr(tool or feat, "AnchorPoint", None)) if self.curved \
+                else anchorOf(ss)
+            if anchorLocal(ref) is not None:
+                self.anchorRef, self.anchored = ref, True
+        self.centered = same_face and not self.anchored and self.isCentered(tool or feat)
         global textsurfdialog
         textsurfdialog = TextAdjustDialog(self, FreeCADGui.getMainWindow())
         self.dlg = textsurfdialog
         textsurfdialog.loadEdit(rec, values)
+        if self.exactPoint is not None:
+            # Texte sélectionné avec un point : il y est déplacé
+            textsurfdialog.placeAt(self.framePlacement().inverse().multVec(self.exactPoint),
+                                   self.cannotFollow() is None)
         textsurfdialog.updatePreview()
         textsurfdialog.show()  # après l'aperçu : voir l'ouverture d'un nouveau texte
 
@@ -9250,6 +9966,8 @@ class TextSurfaceApp:
                         feat.Frozen = False
                 if feat.Face[0] is not self.selObj or feat.Face[1][0] != self.nomFace:
                     feat.Face = (self.selObj, [self.nomFace])
+                if rec["kind"] == "shape":
+                    storeSide(feat, self.flipped, self.otherSide)
                 if self.ringEdge:
                     link = feat.Edge
                     if not link or link[0] is not self.selObj or link[1][0] != self.ringEdge:
@@ -9261,7 +9979,7 @@ class TextSurfaceApp:
                         feat.Path = (self.selObj, self.pathSel[1])
                         # Place du texte sur le nouveau bord : l'ancienne le
                         # ferait revenir sur l'ancien bord (voir edgePathWire)
-                        face = self.selObj.Shape.getElement(self.nomFace)
+                        face = self.supportFace()
                         frame = PathFrame(face, edgePathWire(self.selObj, face, self.pathSel[1])[0])
                         feat.FacePoint = frame.at(p["AnchorU"] * frame.length)[0]
                     raw = self.keptOffset(p)
@@ -9274,7 +9992,7 @@ class TextSurfaceApp:
                 if border:
                     rememberBand(feat)
             else:
-                face = self.selObj.Shape.getElement(self.nomFace)
+                face = self.supportFace()
                 buildFrozen(feat, self.selObj, self.nomFace, face, ss, p, rec["additive"],
                             self.ringEdgeShape(), self.ringEdge or "")
         # Texte seul : pas d'union, ce recalcul construit ses lettres
@@ -9342,7 +10060,7 @@ class TextSurfaceApp:
             ss.AttachmentOffset = ss.Placement.inverse().multiply(
                 to_holder.multiply(self.sketchBase)).multiply(local)
             ss.recompute()
-            attachAtFaceCentre(ss, holder, point)
+            attachAtFaceCentre(ss, holder, point, self.followedAnchor())
             sketch_base = ss.AttachmentOffset.multiply(local.inverse())
         else:
             ss.MapMode = "Deactivated"
@@ -9350,7 +10068,7 @@ class TextSurfaceApp:
             ss.MapMode = "FlatFace"
             ss.AttachmentOffset = self.baseOffset.multiply(self.flatUserPlacement())
             recomputeIfNeeded(ss)
-            attachAtFaceCentre(ss, holder, point)
+            attachAtFaceCentre(ss, holder, point, self.followedAnchor())
             self.baseOffset = ss.AttachmentOffset.multiply(self.flatUserPlacement().inverse())
         additive = rec["additive"]
         if not isBound(tool, "LengthFwd"):
@@ -9367,6 +10085,7 @@ class TextSurfaceApp:
                 SketchCenter=self.sketchCenter, Additive=additive))
         else:
             storeProps(tool, PART_FLAT_PROPS, dict(self.flatParams(), Additive=additive))
+        storeSide(tool, self.flipped, self.otherSide)
 
     def run(self, after_update=False):
         """after_update : la macro vient de remettre des textes à jour (et l'a
@@ -9382,6 +10101,14 @@ class TextSurfaceApp:
         if len(texts) > 1:
             self.warn(tr("several_texts_msg"))
             return
+        if len(self.pointPicks) > 1:
+            self.warn(tr("several_points_msg"))
+            return
+        if self.pointPicks:
+            self.exactPoint, self.anchorRef = self.pointPicks[0]
+            if not (texts or faces or edges or sketches):
+                self.warn(tr("point_need_face_msg"))
+                return
         if sketches:
             if texts:
                 self.warn(tr("sketch_with_text_msg"))
@@ -9435,8 +10162,8 @@ class TextSurfaceApp:
             self.selObj, self.nomFace, picked_global = faces[0]
             self.bodyOfFace = self.findBodyOf(self.selObj)
             if self.bodyOfFace is None:
-                # Face de l'atelier Part : un solide, hors d'un Body
-                part_face = isPartSolid(self.selObj)
+                # Face de l'atelier Part : un solide ou une surface, hors d'un Body
+                part_face = isPartSupport(self.selObj)
                 invalid = not part_face
 
         if invalid:
@@ -9521,6 +10248,11 @@ class TextSurfaceApp:
                 # (le résultat final de chacune, pas ce qu'une Fusion a pris)
                 for obj in partTopSolids(sketch.Document):
                     candidates += planarFacesUnderPath(sketch, None, subs, view_dir, tip=obj)
+                if not candidates:
+                    # Aucune pièce sous le trait : les surfaces seules visibles
+                    for obj in sketch.Document.Objects:
+                        if isPartSurface(obj) and obj.Visibility:
+                            candidates += planarFacesUnderPath(sketch, None, subs, view_dir, tip=obj)
             if len(candidates) > 1 and picks and picks[0][2] is not None:
                 # Proposée en premier : la face sous le point cliqué du trait
 
@@ -9538,7 +10270,7 @@ class TextSurfaceApp:
             first = on[0] if on else (candidates[0] if candidates else None)
             face_sel = (first[0], first[1], None) if first else None
         if face_sel is None or (self.findBodyOf(face_sel[0]) is None
-                                and not isPartSolid(face_sel[0])):
+                                and not isPartSupport(face_sel[0])):
             self.warn(tr("path_need_face_msg"))
             return
         try:
@@ -9662,7 +10394,8 @@ class TextSurfaceApp:
         edges = [edge_sel] if edge_sel is not None else []
 
         # --- Sélection valide ---
-        face = self.selObj.Shape.getElement(self.nomFace)
+        self.chooseSide(self.bodyLocal(picked_global if self.pathPick is None else self.pathPick))
+        face = self.supportFace()
         if edges and self.pathSel is None and isPlanarFace(face) \
                 and self.followBorder(face, edges[0]):
             edges = []
@@ -9721,10 +10454,17 @@ class TextSurfaceApp:
                 self.warn(problem)
                 return
         picked = None
+        if self.exactPoint is not None:
+            # Point sélectionné avec la face : il remplace l'endroit du clic
+            picked_global = self.exactPoint
+            self.anchored = self.cannotFollow() is None
         if picked_global is not None:
             picked = self.framePlacement().inverse().multVec(picked_global)
         if not self.curved:
             self.flatPoint = picked
+            self.flatExact = self.exactPoint is not None
+        elif self.exactPoint is not None and not self.ringEdge and self.pathSel is None:
+            picked = nearestOnFace(face, picked)
         if self.curved and not self.ringEdge and self.pathSel is None:
             self.anchorU, self.anchorV = defaultAnchor(face, picked)
             if onSurfaceAxis(face.Surface, self.anchorU, self.anchorV):
@@ -9796,7 +10536,7 @@ class TextSurfaceApp:
         if not self.curved or self.ringEdge or getattr(self, "dlg", None) is None:
             return None
         try:
-            face = self.selObj.Shape.getElement(self.nomFace)
+            face = self.supportFace()
             if not mustStayOn(face.Surface):
                 return None
             p, _ = self.wrapParams()
@@ -9819,7 +10559,7 @@ class TextSurfaceApp:
         face. None si wanted tient déjà (l'échec vient d'ailleurs : retour à
         good) ou si rien de mieux que good n'est trouvé."""
         try:
-            face = self.selObj.Shape.getElement(self.nomFace)
+            face = self.supportFace()
             if not mustStayOn(face.Surface):
                 return None
             p, _ = self.wrapParams()
@@ -9878,7 +10618,7 @@ class TextSurfaceApp:
         problem = sketchProblem(sketch, self.bodyOfFace, self.curved)
         if problem:
             return problem
-        face = self.selObj.Shape.getElement(self.nomFace)
+        face = self.supportFace()
         shape, _ = sketchFaces(sketch)
         self.sketch = sketch
         self.sketchShape = shape
@@ -9903,7 +10643,8 @@ class TextSurfaceApp:
         self.sketchCenter.z = 0.0
         # Repère du texte sur la face (centre de la face, haut selon la vue),
         # comme pour un texte ; les réglages de la fenêtre s'y ajoutent.
-        self.sketchBase = computeTextPlacement(face, getViewUp(self.frameObj()), self.flatPoint)
+        self.sketchBase = computeTextPlacement(face, getViewUp(self.frameObj()), self.flatPoint,
+                                               self.flatExact)
         _, self.normalLocal = faceCenterAndNormal(face)
         if self.nouvelleShapeString is not None:
             self.nouvelleShapeString.Visibility = False
@@ -10043,6 +10784,35 @@ class TextAdjustDialog(QtGui.QDialog):
             spin.setDecimals(3)
             spin.setValue(0)
 
+        # Surface seule : un relief, d'un côté ou de l'autre ; rien à creuser
+        # (texte retourné dont la surface est devenue un solide : case gardée)
+        surface = (app.bare or app.flipped) and (app.edit is None or app.edit["additive"])
+        self.sideCheck = QtGui.QCheckBox(tr("side_checkbox"))
+        self.sideCheck.setChecked(app.otherSide)
+        self.sideCheck.toggled.connect(self.onSideToggled)
+        layout.addRow(self.sideCheck)
+        self.sideCheck.setVisible(surface)
+        # Face plane ou courbe (un anneau, un tracé ont leur propre ligne)
+        self.centerCheck = QtGui.QCheckBox(tr("center_checkbox"))
+        self.centerCheck.setChecked(app.centered)
+        self.centerCheck.toggled.connect(self.onCenterToggled)
+        self.pickBtn = QtGui.QPushButton(tr("btn_pick_point"))
+        self.pickBtn.setCheckable(True)
+        self.pickBtn.toggled.connect(self.onPickToggled)
+        self.pointPicker = None
+        centerLayout = QtGui.QHBoxLayout()
+        centerLayout.addWidget(self.centerCheck)
+        centerLayout.addSpacing(24)
+        centerLayout.addWidget(self.pickBtn)
+        centerLayout.addStretch()
+        layout.addRow(centerLayout)
+        self.pickBtn.setVisible(not app.ringEdge and app.pathSel is None)
+        self.centerCheck.setVisible(not app.ringEdge and app.pathSel is None)
+        # Point sélectionné avec la face (ou déjà suivi par le texte modifié)
+        self.anchorCheck = QtGui.QCheckBox()
+        self.anchorCheck.toggled.connect(self.onAnchorToggled)
+        layout.addRow(self.anchorCheck)
+        self.refreshAnchorCheck()
         layout.addRow(tr("label_offset_x"), self.xSpin)
         layout.addRow(tr("label_offset_y"), self.ySpin)
         layout.addRow(tr("label_offset_z"), self.zSpin)
@@ -10086,7 +10856,7 @@ class TextAdjustDialog(QtGui.QDialog):
         padLayout = QtGui.QHBoxLayout()
         padLayout.addWidget(self.padSpin)
         padLayout.addWidget(self.padCheck)
-        layout.addRow(tr("pad_label"), padLayout)
+        layout.addRow(tr("relief_label" if surface else "pad_label"), padLayout)
 
         self.cavitySpin = QtGui.QDoubleSpinBox()
         self.cavitySpin.setRange(0.1, 1000)
@@ -10105,6 +10875,10 @@ class TextAdjustDialog(QtGui.QDialog):
         cavityLayout.addWidget(self.cavitySpin)
         cavityLayout.addWidget(self.cavityCheck)
         layout.addRow(tr("cavity_label"), cavityLayout)
+        if surface:
+            for w in (layout.labelForField(cavityLayout), self.cavitySpin, self.cavityCheck,
+                      self.padCheck):
+                w.setVisible(False)
 
         # --- Texte figé (faces courbes uniquement) : décoché, il suit la pièce ---
         self.frozenCheck = QtGui.QCheckBox(tr("frozen_checkbox"))
@@ -10117,8 +10891,8 @@ class TextAdjustDialog(QtGui.QDialog):
         # d'un texte : la case dit ce qu'il est, sans pouvoir être changée
         self.aloneCheck = QtGui.QCheckBox(
             tr("alone_checkbox" if app.sketch is None else "alone_checkbox_sketch"))
-        self.aloneCheck.setChecked(app.edit is not None and app.editAlone)
-        self.aloneCheck.setEnabled(app.edit is None)
+        self.aloneCheck.setChecked(app.bare if app.edit is None else app.editAlone)
+        self.aloneCheck.setEnabled(app.edit is None and not app.bare)
         layout.addRow(self.aloneCheck)
         self.aloneCheck.toggled.connect(self.onUserChangedSomething)
 
@@ -10248,6 +11022,12 @@ class TextAdjustDialog(QtGui.QDialog):
         # si l'un d'eux est piloté par une expression
         if any(getattr(w, "boundByExpression", False) for w in (self.xSpin, self.ySpin)):
             self.inwardCheck.setEnabled(False)
+            self.centerCheck.setEnabled(False)  # elle remet les décalages à zéro
+            self.pickBtn.setEnabled(False)
+        # Changer de côté inverse l'Offset X et la rotation : même règle
+        if any(getattr(w, "boundByExpression", False)
+               for w in (self.xSpin, self.rotSpin, self.inwardCheck)):
+            self.sideCheck.setEnabled(False)
 
     # ------------------------------------------------
     # Bulles d'aide
@@ -10273,6 +11053,10 @@ class TextAdjustDialog(QtGui.QDialog):
             self.cavityCheck: "tip_cavity",
             self.frozenCheck: "frozen_tooltip",
             self.aloneCheck: "alone_tooltip" if self.app.edit is None else "alone_edit_tooltip",
+            self.sideCheck: "side_tooltip",
+            self.centerCheck: "tip_center_face",
+            self.pickBtn: "tip_pick_point",
+            self.anchorCheck: self.app.cannotFollow() or "tip_anchor",
             self.inwardCheck: "tip_ring_inward",
             self.livePreviewCheck: "tip_live",
             self.helpBtn: "tip_help",
@@ -10281,6 +11065,8 @@ class TextAdjustDialog(QtGui.QDialog):
             self.validateBtn: "tip_validate",
             self.cancelBtn: "tip_cancel",
         }
+        if self.app.bare:
+            tips[self.aloneCheck] = "alone_surface_tooltip"
         if self.app.ringEdge:
             # Texte en anneau : les réglages suivent le cercle
             for w in (self.xSpin, self.ySpin, self.rotSpin):
@@ -10299,6 +11085,7 @@ class TextAdjustDialog(QtGui.QDialog):
     # ------------------------------------------------
     def onCancel(self):
         self.docWatch.stop()
+        self.stopPicking()
         if not self.finished_:
             self.finished_ = True
             self.app.finish(accepted=False)
@@ -10317,6 +11104,7 @@ class TextAdjustDialog(QtGui.QDialog):
             self.refreshErrorLabel()
             QtGui.QMessageBox.warning(self, tr("window_title"), self.fontProblem())
             return
+        self.stopPicking()
         if not self.finished_:
             # Réglage changé juste avant : son aperçu ne doit pas partir pendant
             # le calcul final (la fenêtre d'avancement laisse passer la minuterie)
@@ -10407,6 +11195,9 @@ class TextAdjustDialog(QtGui.QDialog):
                     self.flushLive()
                 else:
                     self.updatePreview()
+            return
+        if event.key() == QtCore.Qt.Key_Escape and self.pointPicker is not None:
+            self.stopPicking()  # arrête le choix du point, pas la fenêtre
             return
         super(TextAdjustDialog, self).keyPressEvent(event)
 
@@ -10571,6 +11362,7 @@ class TextAdjustDialog(QtGui.QDialog):
     def closeEvent(self, event):
         # Fermeture par la croix (ou Échap) = abandon
         self.docWatch.stop()
+        self.stopPicking()
         if not self.finished_:
             self.finished_ = True
             self.app.finish(accepted=False)
@@ -10635,6 +11427,127 @@ class TextAdjustDialog(QtGui.QDialog):
             self.scheduleLive(LIVE_DELAY_VALUE)
         elif self.app.previewObj is not None:
             self.updatePreview()
+
+    def onCenterToggled(self, checked):
+        """Coché : au milieu de la face ; décoché : retour à l'endroit d'avant
+        (texte rouvert déjà centré : il reste où il est)."""
+        app = self.app
+        if checked:
+            self.placeAt()
+        elif app.place is not None:
+            self.placeAt(app.place, app.placeAnchored)
+        else:
+            app.centered = False
+
+    def refreshAnchorCheck(self):
+        """Case « Ancré au point » : le point sélectionné avec la face, choisi
+        dans la vue, ou déjà suivi par le texte modifié."""
+        app = self.app
+        self.anchorCheck.setText(tr("anchor_checkbox").format(
+            app.anchorRef[0].Label if app.anchorRef is not None else "?"))
+        self.anchorCheck.blockSignals(True)
+        self.anchorCheck.setChecked(app.anchored)
+        self.anchorCheck.blockSignals(False)
+        why = app.cannotFollow()
+        self.anchorCheck.setEnabled(why is None)
+        self.anchorCheck.setToolTip(tr(why or "tip_anchor"))
+        self.anchorCheck.setVisible(not app.ringEdge and app.pathSel is None and (
+            app.exactPoint is not None or app.anchorRef is not None))
+
+    def onPickToggled(self, checked):
+        """Bouton « Choisir un point… » : attend un clic dans la vue 3D."""
+        if not checked:
+            self.stopPicking()
+            return
+        app = self.app
+        points = app.pointChoices()
+        if not points:
+            self.pickBtn.setChecked(False)
+            app.warn(tr("no_point_msg"))
+            return
+        pl = app.framePlacement()
+        c, n = faceCenterAndNormal(app.supportFace())
+        try:
+            self.pointPicker = PointPicker(app.doc, points, pl.multVec(c), pl.Rotation.multVec(n),
+                                           self.onPointPicked, self.stopPicking)
+        except Exception as e:
+            FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(e))
+            self.pickBtn.setChecked(False)
+            return
+        self.pickBtn.setText(tr("btn_pick_point_active"))
+
+    def stopPicking(self):
+        picker, self.pointPicker = self.pointPicker, None
+        if picker is not None:
+            picker.stop()
+        self.pickBtn.blockSignals(True)
+        self.pickBtn.setChecked(False)
+        self.pickBtn.blockSignals(False)
+        self.pickBtn.setText(tr("btn_pick_point"))
+
+    def onPointPicked(self, found):
+        if self.pointPicker is None or self.finished_:
+            return
+        FreeCADGui.Selection.clearSelection()  # la face ou l'arête cliquée avec
+        if found is None:
+            self.pickBtn.setText(tr("btn_pick_point_missed"))
+            return
+        self.stopPicking()
+        app = self.app
+        app.exactPoint, app.anchorRef = found
+        self.placeAt(app.framePlacement().inverse().multVec(found[0]), app.cannotFollow() is None)
+        self.refreshAnchorCheck()
+
+    def onAnchorToggled(self, checked):
+        """Décoché : le texte reste où il est, mais ne suit plus le point ;
+        coché : il y revient s'il n'y est plus."""
+        app = self.app
+        if checked and (app.centered or not app.isOnAnchor()):
+            self.placeAt(anchorLocal(app.anchorRef), True)
+        else:
+            app.anchored = checked
+
+    def placeAt(self, point=None, anchored=False):
+        """Texte placé sur un point (repère de travail), ou au milieu de la
+        face : les décalages repartent de là (le long d'un cercle ou d'un
+        tracé, l'Offset Y, distance à la ligne, est gardé)."""
+        app = self.app
+        problem = app.moveAnchor(point)
+        if not problem:
+            app.anchored = anchored
+        for box, state in ((self.centerCheck, app.centered), (self.anchorCheck, app.anchored)):
+            box.blockSignals(True)
+            box.setChecked(state)
+            box.blockSignals(False)
+        if problem:
+            app.warn(problem)
+            return
+        along = app.ringEdge or app.pathSel is not None
+        for spin in (self.xSpin,) if along else (self.xSpin, self.ySpin):
+            if not getattr(spin, "boundByExpression", False):
+                spin.blockSignals(True)
+                spin.setValue(0)
+                spin.blockSignals(False)
+        self.lastGood = None  # autre endroit : autres valeurs possibles
+        self.applyChanges(forcePreview=self.livePreviewCheck.isChecked()
+                          or self.volumePreviewShown())
+
+    def onSideToggled(self, checked):
+        """Surface seule : le texte passe de l'autre côté, au même endroit, et
+        se lit de ce côté-là."""
+        app = self.app
+        app.otherSide = checked
+        app.turnOver()
+        for spin in (self.xSpin, self.rotSpin):
+            spin.blockSignals(True)
+            spin.setValue(-spin.value())
+            spin.blockSignals(False)
+        self.inwardCheck.blockSignals(True)
+        self.inwardCheck.setChecked(app.upAxis in ("-R", "-P"))
+        self.inwardCheck.blockSignals(False)
+        self.lastGood = None  # l'Offset X a changé de signe
+        self.applyChanges(forcePreview=self.livePreviewCheck.isChecked()
+                          or self.volumePreviewShown())
 
     def onLivePreviewToggled(self, checked):
         # En temps réel, l'aperçu suit tout seul : le bouton Aperçu ne sert plus
@@ -11080,6 +11993,7 @@ def repairAttachedTexts():
         obj.touch()
         docs.add(obj.Document)
     for doc in docs:
+        module.nestTexts(doc)
         doc.recompute()
     FreeCAD.Console.PrintMessage("TextSurface : {} texte(s) attaché(s) réactivé(s)\n".format(len(broken)))
     return len(broken)
