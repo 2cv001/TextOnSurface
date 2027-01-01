@@ -1620,6 +1620,66 @@ def mustStayOn(surface):
     return isFreeForm(surface) or isExtruded(surface)
 
 
+def freeSides(face, solid):
+    """Face ronde (cylindre, tore, sphère) d'un solide : au-delà de son bord, la
+    surface se recourbe dans la matière ou part dans le vide (congé d'une arête,
+    demi-cylindre…), et un texte placé par défaut doit rester dessus. Retourne
+    les côtés où il peut quand même passer, (début u, fin u, début v, fin v) :
+    là où la face fait le tour, ou se prolonge par une autre face du solide
+    (cylindre coupé en deux). None si la règle ne s'applique pas."""
+    surface = face.Surface
+    if not isinstance(surface, (Part.Cylinder, Part.Toroid, Part.Sphere)):
+        return None
+    u0, u1, v0, v1 = face.ParameterRange
+    others = [f for f in solid.Faces if type(f.Surface) is type(surface) and not f.isSame(face)]
+
+    def goes_on(along_u, edge, step):
+        """La pièce suit-elle encore la surface un peu après ce bord ?"""
+        seen = 0
+        for t in (0.25, 0.5, 0.75):
+            q = surface.value(edge + step, v0 + t * (v1 - v0)) if along_u \
+                else surface.value(u0 + t * (u1 - u0), edge + step)
+            vertex = Part.Vertex(q)
+            tol = 1e-3 * getattr(surface, "MinorRadius", getattr(surface, "Radius", 1.0))
+            for f in others:
+                box = f.BoundBox
+                box.enlarge(tol)
+                if box.isInside(q) and f.distToShape(vertex)[0] < tol:
+                    seen += 1
+                    break
+        return seen >= 2
+
+    def sides(along_u, lo, hi, periodic):
+        if periodic and hi - lo >= 2 * math.pi * (1 - 1e-6):
+            return True, True
+        # Un dixième de radian, ou un peu de la longueur le long d'un cylindre
+        step = 0.1 if along_u or not isinstance(surface, Part.Cylinder) else 0.02 * (hi - lo)
+        return goes_on(along_u, lo, -step), goes_on(along_u, hi, step)
+
+    u_sides = sides(True, u0, u1, surface.isUPeriodic())
+    if isinstance(surface, Part.Cylinder) and all(u_sides):
+        return None  # cylindre entier : dépasser au bout est permis
+    free = u_sides + sides(False, v0, v1, surface.isVPeriodic())
+    return None if all(free) else free
+
+
+def joinEnds(surface, along_u):
+    """La BSpline se referme-t-elle sur elle-même dans ce sens ? isUClosed et
+    isVClosed répondent non pour un écart d'arrondi (1e-14 mm sur le congé d'une
+    ellipse). Un tel écart est supprimé (surface modifiée)."""
+    if surface.isUClosed() if along_u else surface.isVClosed():
+        return True
+    last, count = (surface.NbUPoles, surface.NbVPoles) if along_u \
+        else (surface.NbVPoles, surface.NbUPoles)
+    ends = [((1, i), (last, i)) if along_u else ((i, 1), (i, last)) for i in range(1, count + 1)]
+    if any((surface.getPole(*a) - surface.getPole(*b)).Length > 1e-7
+           or abs(surface.getWeight(*a) - surface.getWeight(*b)) > 1e-9 for a, b in ends):
+        return False
+    for a, b in ends:
+        surface.setPole(b[0], b[1], surface.getPole(*a), surface.getWeight(*a))
+    return True
+
+
 def wrapSurface(face):
     """Surface de la face, pour y poser un texte. Une surface de forme libre
     qui fait le tour (Loft de cercles…) est fermée, mais souvent pas déclarée
@@ -1636,10 +1696,10 @@ def wrapSurface(face):
         lim, rng = surface.bounds(), face.ParameterRange
         full = [abs(rng[i] - lim[i]) + abs(rng[i + 1] - lim[i + 1]) < 1e-6 * (lim[i + 1] - lim[i])
                 for i in (0, 2)]
-        around_u = full[0] and surface.isUClosed() and not surface.isUPeriodic()
-        around_v = full[1] and surface.isVClosed() and not surface.isVPeriodic()
+        periodic = surface.copy()
+        around_u = full[0] and not surface.isUPeriodic() and joinEnds(periodic, True)
+        around_v = full[1] and not surface.isVPeriodic() and joinEnds(periodic, False)
         if around_u or around_v:
-            periodic = surface.copy()
             if around_u:
                 periodic.setUPeriodic()
             if around_v:
@@ -2465,6 +2525,62 @@ def textUVMap(face, text_shape, anchor_u, anchor_v, up_axis, offset_x, offset_y,
     return to_uv
 
 
+def insideUVMap(face, text_shape, anchor_u, anchor_v, up_axis, offset_x, offset_y, angle, mirror,
+                free=None):
+    """Comme textUVMap, mais sur une face ronde lève aussi une exception
+    (ValueError) pour un point qui sort par un côté interdit (free : voir
+    freeSides), ou pour un texte de plus d'un tour."""
+    to_uv = textUVMap(face, text_shape, anchor_u, anchor_v, up_axis, offset_x, offset_y, angle, mirror)
+    surface = face.Surface
+    if free is None or mustStayOn(surface):
+        return to_uv
+    domain = outerFace(face)
+    trimmed = hasattr(domain, "isPartOfDomain") and not _uvRectangle(domain)
+    ranges = []
+    for lo, hi, periodic, anchor, sides in (
+            face.ParameterRange[:2] + (surface.isUPeriodic(), anchor_u, free[:2]),
+            face.ParameterRange[2:] + (surface.isVPeriodic(), anchor_v, free[2:])):
+        # Tour de la face, d'après le point d'ancrage : ramener chaque point à
+        # part ferait passer pour bon un point sorti de plus d'un tour
+        period = 2 * math.pi if periodic else None
+        shift = round((0.5 * (lo + hi) - anchor) / period) * period if period else 0.0
+        full = bool(period) and hi - lo >= period * (1 - 1e-6)
+        ranges.append((lo, hi, period, shift, full, sides))
+
+    def checked(x, y):
+        try:
+            uv = to_uv(x, y)
+        except (ArithmeticError, RuntimeError, Part.OCCError):
+            raise ValueError(tr("freeform_outside_msg"))
+        inside, beyond = [], False
+        for value, (lo, hi, period, shift, full, sides) in zip(uv, ranges):
+            if full:
+                inside.append(lo + (value - lo) % period)
+                continue
+            value += shift
+            tol = 1e-3 * (hi - lo)
+            for out, side in ((value < lo - tol, sides[0]), (value > hi + tol, sides[1])):
+                if out and not side:
+                    raise ValueError(tr("freeform_outside_msg"))
+                beyond = beyond or out
+            inside.append(min(max(value, lo), hi))
+        if trimmed and not beyond and not domain.isPartOfDomain(*inside):
+            raise ValueError(tr("freeform_outside_msg"))
+        return uv
+
+    spread = []
+    for x, y in freeFormCheckPoints(text_shape):
+        try:
+            spread.append(to_uv(x, y))
+        except Exception:
+            pass  # jugé point par point
+    for i, (lo, hi, period, shift, full, sides) in enumerate(ranges):
+        values = [uv[i] for uv in spread]
+        if period and values and max(values) - min(values) > 0.999 * period:
+            raise ValueError(tr("overflow_turns").format((max(values) - min(values)) / period))
+    return checked
+
+
 def freeFormCheckPoints(text_shape):
     """Points (x, y) des contours des lettres où vérifier qu'elles tiennent."""
     return [(p.x, p.y) for e in text_shape.Edges
@@ -2472,12 +2588,12 @@ def freeFormCheckPoints(text_shape):
 
 
 def freeFormFits(face, text_shape, anchor_u, anchor_v, up_axis, offset_x=0.0, offset_y=0.0,
-                 angle=0.0, mirror=False):
+                 angle=0.0, mirror=False, free=None):
     """Le texte tient-il sur la face de forme libre ? Vérifié sur les contours
     des lettres, sans construire de volume (rapide)."""
     try:
-        to_uv = textUVMap(face, text_shape, anchor_u, anchor_v, up_axis, offset_x,
-                          offset_y, angle, mirror)
+        to_uv = insideUVMap(face, text_shape, anchor_u, anchor_v, up_axis, offset_x,
+                          offset_y, angle, mirror, free)
         for x, y in freeFormCheckPoints(text_shape):
             to_uv(x, y)
     except ValueError:
@@ -2611,7 +2727,7 @@ def resultProblem(feat):
 
 
 def freeFormFitHeight(face, text_shape, height, anchor_u, anchor_v, up_axis, offset_x=0.0,
-                      offset_y=0.0, angle=0.0, mirror=False):
+                      offset_y=0.0, angle=0.0, mirror=False, free=None):
     """Plus grande hauteur (jamais plus que height) à laquelle le texte, mis à
     l'échelle, tient sur la face de forme libre ; height s'il tient déjà, None
     s'il ne tient à aucune taille raisonnable."""
@@ -2619,7 +2735,7 @@ def freeFormFitHeight(face, text_shape, height, anchor_u, anchor_v, up_axis, off
         sh = text_shape.copy()
         sh.scale(h / height, FreeCAD.Vector())
         return freeFormFits(face, sh, anchor_u, anchor_v, up_axis, offset_x, offset_y,
-                            angle, mirror)
+                            angle, mirror, free)
 
     def largest(test, hi):
         lo = 0.0
@@ -2640,8 +2756,8 @@ def freeFormFitHeight(face, text_shape, height, anchor_u, anchor_v, up_axis, off
     # Surface mesurée une seule fois, à la taille demandée : cette grille couvre
     # aussi toutes les tailles plus petites (mesurer est le plus long)
     try:
-        to_uv = textUVMap(face, text_shape, anchor_u, anchor_v, up_axis, offset_x,
-                          offset_y, angle, mirror)
+        to_uv = insideUVMap(face, text_shape, anchor_u, anchor_v, up_axis, offset_x,
+                          offset_y, angle, mirror, free)
     except ValueError:
         to_uv = None  # grille impossible à cette taille (pointe, pôle…)
     if to_uv is not None:
@@ -2679,17 +2795,33 @@ def towardMiddle(face, anchor_u, anchor_v, up_axis):
         return 0.0, 0.0
     up.normalize()
     right.normalize()
+    if isinstance(surface, (Part.Cylinder, Part.Toroid, Part.Sphere)):
+        # Très courbé : mesuré sur la surface déroulée, où les lettres sont posées
+        D = developmentFor(surface, anchor_u, anchor_v)
+        ja, jb = D.jacobian(anchor_u, anchor_v)
+        (rx, ry), (ux, uy) = [(t.dot(tu) * ja[0] + t.dot(tv) * jb[0],
+                               t.dot(tu) * ja[1] + t.dot(tv) * jb[1]) for t in (right, up)]
+        middle = [m + round((a - m) / (2 * math.pi)) * 2 * math.pi if turns else m for m, a, turns in zip(
+            faceMiddle(face, anchor_u, anchor_v), (anchor_u, anchor_v),
+            (surface.isUPeriodic(), surface.isVPeriodic()))]  # même tour que le point
+        start, end = D.dev(anchor_u, anchor_v), D.dev(*middle)
+        wx, wy = end[0] - start[0], end[1] - start[1]
+        det = rx * uy - ux * ry
+        if abs(det) > 1e-9:
+            return (wx * uy - ux * wy) / det, (rx * wy - wx * ry) / det
     way = face.valueAt(*faceMiddle(face, anchor_u, anchor_v)) - face.valueAt(anchor_u, anchor_v)
     return way.dot(right), way.dot(up)
 
 
-def freeFormInset(face, text_shape, anchor_u, anchor_v, up_axis, angle=0.0, mirror=False):
+def freeFormInset(face, text_shape, anchor_u, anchor_v, up_axis, angle=0.0, mirror=False,
+                  free=None):
     """Plus petits décalages (Offset X, Offset Y) avec lesquels le texte tient
     sur la face de forme libre, son point restant où il est : (0, 0) s'il y
     tient déjà, None s'il ne tient nulle part entre ce point et le milieu de
     la face."""
     def really(x, y):
-        return freeFormFits(face, text_shape, anchor_u, anchor_v, up_axis, x, y, angle, mirror)
+        return freeFormFits(face, text_shape, anchor_u, anchor_v, up_axis, x, y, angle, mirror,
+                            free)
 
     if really(0.0, 0.0):
         return (0.0, 0.0)
@@ -2708,7 +2840,7 @@ def freeFormInset(face, text_shape, anchor_u, anchor_v, up_axis, angle=0.0, mirr
     try:
         frame = Part.makePolygon([FreeCAD.Vector(x, y, 0) for x, y in (
             (x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0))])
-        to_uv = textUVMap(face, frame, anchor_u, anchor_v, up_axis, 0.0, 0.0, 0.0, False)
+        to_uv = insideUVMap(face, frame, anchor_u, anchor_v, up_axis, 0.0, 0.0, 0.0, False, free)
     except ValueError:
         to_uv = None  # mesure impossible d'un coup : place par place
 
@@ -2767,22 +2899,23 @@ def freeFormInset(face, text_shape, anchor_u, anchor_v, up_axis, angle=0.0, mirr
     return None
 
 
-def freeFormPlace(face, text_shape, height, anchor_u, anchor_v, up_axis, angle=0.0, mirror=False):
+def freeFormPlace(face, text_shape, height, anchor_u, anchor_v, up_axis, angle=0.0, mirror=False,
+                  free=None):
     """Règle unique pour un texte (ou un dessin) qui sort d'une face de forme
     libre : déplacé juste assez pour tenir, à sa taille ; s'il ne tient nulle
     part, réduit juste assez. Retourne (hauteur, Offset X, Offset Y), ou None
     s'il ne tient à aucune taille raisonnable."""
     place = (anchor_u, anchor_v, up_axis)
-    found = freeFormInset(face, text_shape, *place, angle, mirror)
+    found = freeFormInset(face, text_shape, *place, angle, mirror, free)
     if found is not None:
         return (height,) + found
     # Là où il y a le plus de place : au milieu de la face, sinon sur son point
     for x, y in (towardMiddle(face, *place), (0.0, 0.0)):
-        fit = freeFormFitHeight(face, text_shape, height, *place, x, y, angle, mirror)
+        fit = freeFormFitHeight(face, text_shape, height, *place, x, y, angle, mirror, free)
         if fit is not None:
             smaller = text_shape.copy()
             smaller.scale(fit / height, FreeCAD.Vector())
-            return (fit,) + (freeFormInset(face, smaller, *place, angle, mirror) or (x, y))
+            return (fit,) + (freeFormInset(face, smaller, *place, angle, mirror, free) or (x, y))
     return None
 
 
@@ -2860,6 +2993,30 @@ def nearestOnFace(face, point):
     return face.distToShape(Part.Vertex(point))[1][0][0]
 
 
+def ringMiddle(face, u, v):
+    """Face de forme libre ou extrudée qui fait tout le tour (congé d'un contour
+    fermé, paroi d'une ellipse…) : (u, v) au milieu de sa largeur, au même
+    endroit du tour que le point donné. None si elle ne fait pas le tour."""
+    surface = wrapSurface(face)
+    u0, u1, v0, v1 = face.ParameterRange
+    around_u = surface.isUPeriodic() and u1 - u0 >= surface.UPeriod() * (1 - 1e-6)
+    around_v = surface.isVPeriodic() and v1 - v0 >= surface.VPeriod() * (1 - 1e-6)
+    if around_u == around_v:
+        return None
+    lo, hi = (v0, v1) if around_u else (u0, u1)
+    # Milieu en longueur : les paramètres ne sont pas toujours réguliers
+    steps = [lo + (hi - lo) * i / 40.0 for i in range(41)]
+    points = [surface.value(u, t) if around_u else surface.value(t, v) for t in steps]
+    lengths = [0.0]
+    for a, b in zip(points, points[1:]):
+        lengths.append(lengths[-1] + (b - a).Length)
+    half = 0.5 * lengths[-1]
+    i = next((i for i in range(1, 41) if lengths[i] >= half), 40)
+    part = lengths[i] - lengths[i - 1]
+    t = steps[i - 1] + (steps[i] - steps[i - 1]) * ((half - lengths[i - 1]) / part if part > 1e-12 else 0.0)
+    return (u, t) if around_u else (t, v)
+
+
 def faceMiddle(face, u, v):
     """Milieu (u, v) d'une face courbe. Forme libre ou extrudée : le point de
     la face le plus proche de son centre de gravité. Cylindre, cône… (centre
@@ -2867,7 +3024,7 @@ def faceMiddle(face, u, v):
     complet n'a pas de milieu, l'angle actuel est gardé."""
     surface = face.Surface
     if isFreeForm(surface) or isExtruded(surface):
-        return surface.parameter(nearestOnFace(face, face.CenterOfMass))
+        return ringMiddle(face, u, v) or surface.parameter(nearestOnFace(face, face.CenterOfMass))
     u0, u1, v0, v1 = face.ParameterRange
 
     def middle(a, b, current, periodic, period):
@@ -10760,6 +10917,16 @@ class TextSurfaceApp:
         # dans la fenêtre, qui s'ouvre à la bonne hauteur
         textsurfdialog.show()
 
+    def freeSides(self, face):
+        """Voir la fonction freeSides ; calculé une fois par face. Surface seule :
+        pas de matière où s'enfoncer."""
+        key = (self.selObj.Name, self.nomFace, self.flipped)
+        if getattr(self, "sidesKey", None) != key:
+            self.sidesFound = None if self.bare or mustStayOn(face.Surface) \
+                else freeSides(face, self.selObj.Shape)
+            self.sidesKey = key
+        return self.sidesFound
+
     def freeFormFit(self):
         """Face de forme libre : hauteur du texte (ou du dessin) réduite pour
         qu'il tienne sur la face, ou None s'il tient déjà (ou si ce n'est pas
@@ -10770,15 +10937,18 @@ class TextSurfaceApp:
             return None
         try:
             face = self.supportFace()
-            if not mustStayOn(face.Surface):
+            free = self.freeSides(face)
+            if free is None and not mustStayOn(face.Surface):
                 return None
             p, _ = self.wrapParams()
+            if not mustStayOn(face.Surface) and (p["OffsetX"] or p["OffsetY"]):
+                return None  # face ronde : décalage réglé à la main, libre
             shape = flatTextShape(self.wrapSource(), p["SketchHeight"])
             if shape.isNull() or not shape.Faces:
                 return None
             h = self.sourceHeight()
             fit = freeFormFitHeight(face, shape, h, p["AnchorU"], p["AnchorV"], p["UpAxis"],
-                                    p["OffsetX"], p["OffsetY"], p["TextAngle"], p["Mirror"])
+                                    p["OffsetX"], p["OffsetY"], p["TextAngle"], p["Mirror"], free)
         except Exception:
             return None
         if fit is None or fit >= h - 1e-9:
@@ -10793,7 +10963,8 @@ class TextSurfaceApp:
             return None
         try:
             face = self.supportFace()
-            if not mustStayOn(face.Surface):
+            free = self.freeSides(face)
+            if free is None and not mustStayOn(face.Surface):
                 return None
             p, _ = self.wrapParams()
             shape = flatTextShape(self.wrapSource(), p["SketchHeight"])
@@ -10805,7 +10976,7 @@ class TextSurfaceApp:
             key = place + (self.nomFace, len(shape.Edges), shape.Area,
                            bb.XMin, bb.XMax, bb.YMin, bb.YMax)
             if getattr(self, "placeKey", None) != key:  # rien de changé : déjà calculé
-                self.placeFound = freeFormPlace(face, shape, *place)
+                self.placeFound = freeFormPlace(face, shape, *place, free=free)
                 self.placeKey = key
             return self.placeFound
         except Exception:
@@ -11247,6 +11418,9 @@ class TextAdjustDialog(QtGui.QDialog):
             self.freeToMove()  # décalages jamais réglés
         if self.app.sketch is not None:
             self.app.sketchHeight = values.get("SketchHeight", 0.0) or 0.0
+        if not self.guardApplies() and self.app.freeFormFit() is not None:
+            # Texte déjà posé, qui dépasse d'une face ronde : laissé comme il est
+            self.inset, self.leftOut = None, True
         # Le type de texte ne change pas en modification ; Figé, si (nouveau
         # type de texte seulement)
         for w in (self.padCheck, self.cavityCheck):
@@ -11802,6 +11976,7 @@ class TextAdjustDialog(QtGui.QDialog):
         peuvent servir à garder le texte sur la face (voir keepInside). Un
         texte centré sur la face reste au centre."""
         app = self.app
+        self.leftOut = False
         self.inset = None if app.centered or app.ringEdge or app.pathSel is not None \
             else (self.xSpin.value(), self.ySpin.value())
 
@@ -11815,6 +11990,7 @@ class TextAdjustDialog(QtGui.QDialog):
             return
         inset = getattr(self, "inset", None)
         if inset is None:
+            self.fitCentered()
             return
         spins = (self.xSpin, self.ySpin)
         if tuple(spin.value() for spin in spins) != inset \
@@ -11832,6 +12008,17 @@ class TextAdjustDialog(QtGui.QDialog):
         self.inset = tuple(spin.value() for spin in spins)
         if smaller:
             self.setHeight(found[0])
+            self.saySmaller()
+
+    def fitCentered(self):
+        """Texte centré sur une face ronde : jamais déplacé, réduit s'il en sort. (Forme
+        libre : fait quand l'aperçu échoue, voir previewFailed.)"""
+        if not self.app.centered or getattr(self, "leftOut", False) or self.guardApplies() \
+                or getattr(self.sizeSpin, "boundByExpression", False):
+            return
+        fit = self.app.freeFormFit()
+        if fit is not None:
+            self.setHeight(fit)
             self.saySmaller()
 
     def keepInBand(self):
