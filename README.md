@@ -1,12 +1,14 @@
-# TextSurface
+# TextOnSurface
 
-<img src="TextSurface.svg" width="64" alt="TextSurface icon">
+<img src="TextOnSurface.svg" width="64" alt="TextOnSurface icon">
 
-> 🇫🇷 **Version française** : [plus bas dans ce document](#textsurface--version-française).
+> 🇫🇷 **Version française** : [plus bas dans ce document](#textonsurface--version-française).
 
-> ⚠️ **Beta version**: it works well in our tests, but it is still young. Save a copy of your file before trying it, and tell us what goes wrong ([Issues](https://github.com/2cv001/TextSurface/issues)): every report helps make it better. Thank you!
+> ⚠️ **Beta version**: it works well in our tests, but it is still young. Save a copy of your file before trying it, and tell us what goes wrong ([Issues](https://github.com/2cv001/TextOnSurface/issues)): every report helps make it better. Thank you!
 
 FreeCAD macro that writes raised or engraved text, or a sketch (logo, shapes), on a planar or curved face of a part. It works with the Part Design and Part workbenches. The text follows the face when the part changes.
+
+This macro was formerly called TextSurface.
 
 <p>
   <img src="images/announce_examples_en.png" alt="Examples of text: planar face, several lines, engraved on a cone, torus, in a ring, surface of revolution, along a sketch line, standing (90°)">
@@ -16,8 +18,8 @@ FreeCAD macro that writes raised or engraved text, or a sketch (logo, shapes), o
 
 ## Installing
 
-1. Copy [`TextSurface.FCMacro`](https://raw.githubusercontent.com/2cv001/TextSurface/main/TextSurface.FCMacro) into the FreeCAD macro folder (shown in the menu *Macro → Macros…*).
-2. Optional: copy [`TextSurface.svg`](https://raw.githubusercontent.com/2cv001/TextSurface/main/TextSurface.svg) into the same folder, to give this icon to a toolbar button.
+1. Copy [`TextOnSurface.FCMacro`](https://raw.githubusercontent.com/2cv001/TextOnSurface/main/TextOnSurface.FCMacro) into the FreeCAD macro folder (shown in the menu *Macro → Macros…*).
+2. Optional: copy [`TextOnSurface.svg`](https://raw.githubusercontent.com/2cv001/TextOnSurface/main/TextOnSurface.svg) into the same folder, to give this icon to a toolbar button.
 
 FreeCAD 1.1 or later is required.
 
@@ -85,15 +87,17 @@ The file opens correctly without the macro, but some texts (curved face, circle,
 
 ---
 
-# TextSurface — version française
+# TextOnSurface — version française
 
-<img src="TextSurface.svg" width="64" alt="Icône TextSurface">
+<img src="TextOnSurface.svg" width="64" alt="Icône TextOnSurface">
 
-> 🇬🇧 **English version**: [at the top of this document](#textsurface).
+> 🇬🇧 **English version**: [at the top of this document](#textonsurface).
 
-> ⚠️ **Version bêta** : elle fonctionne bien dans nos essais, mais elle est encore jeune. Gardez une copie de votre fichier avant de l'essayer, et dites-nous ce qui ne va pas ([Issues](https://github.com/2cv001/TextSurface/issues)) : chaque retour aide à l'améliorer. Merci !
+> ⚠️ **Version bêta** : elle fonctionne bien dans nos essais, mais elle est encore jeune. Gardez une copie de votre fichier avant de l'essayer, et dites-nous ce qui ne va pas ([Issues](https://github.com/2cv001/TextOnSurface/issues)) : chaque retour aide à l'améliorer. Merci !
 
 Macro FreeCAD qui écrit un texte, ou une esquisse (logo, formes), en relief ou en gravure, sur une face plane ou courbe d'une pièce. Elle fonctionne avec les ateliers PartDesign et Part. Le texte suit la face quand la pièce change.
+
+Cette macro s'appelait auparavant TextSurface.
 
 <p>
   <img src="images/announce_examples.png" alt="Exemples de texte : face plane, plusieurs lignes, gravure sur un cône, tore, en anneau, surface de révolution, le long d'un trait d'esquisse, debout (90°)">
@@ -103,8 +107,8 @@ Macro FreeCAD qui écrit un texte, ou une esquisse (logo, formes), en relief ou 
 
 ## Installation
 
-1. Copier [`TextSurface.FCMacro`](https://raw.githubusercontent.com/2cv001/TextSurface/main/TextSurface.FCMacro) dans le dossier des macros de FreeCAD (affiché dans le menu *Macro → Macros…*).
-2. Facultatif : copier [`TextSurface.svg`](https://raw.githubusercontent.com/2cv001/TextSurface/main/TextSurface.svg) dans le même dossier, pour donner cette icône à un bouton de barre d'outils.
+1. Copier [`TextOnSurface.FCMacro`](https://raw.githubusercontent.com/2cv001/TextOnSurface/main/TextOnSurface.FCMacro) dans le dossier des macros de FreeCAD (affiché dans le menu *Macro → Macros…*).
+2. Facultatif : copier [`TextOnSurface.svg`](https://raw.githubusercontent.com/2cv001/TextOnSurface/main/TextOnSurface.svg) dans le même dossier, pour donner cette icône à un bouton de barre d'outils.
 
 Il faut FreeCAD 1.1 ou plus récent.
 

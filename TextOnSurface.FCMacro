@@ -1,4 +1,4 @@
-# TextSurface.FCMacro
+# TextOnSurface.FCMacro
 # Beta version: it works well in our tests, but it is still young. Save a copy
 # of your file before trying it, and tell us what goes wrong (GitHub Issues):
 # every report helps make it better. Thank you!
@@ -7,15 +7,15 @@
 # jeune. Gardez une copie de votre fichier avant de l'essayer, et dites-nous ce
 # qui ne va pas (GitHub, onglet Issues) : chaque retour aide à l'améliorer. Merci !
 
-__Name__ = "TextSurface"
+__Name__ = "TextOnSurface"
 __Comment__ = "This macro puts raised or engraved TEXT, or a SKETCH, on a planar or curved FACE."
 __Author__ = "2cv001"
-__Title__ = "Macro TextSurface"
+__Title__ = "Macro TextOnSurface"
 __Date__ = "2026/12/29 12:39"  # YYYY/MM/DD
 __Version__ = __Date__
-__Icon__ = "https://raw.githubusercontent.com/2cv001/TextSurface/main/TextSurface.svg"
-__Wiki__ = "https://github.com/2cv001/TextSurface#readme"
-__Github__ = "https://github.com/2cv001/TextSurface"
+__Icon__ = "https://raw.githubusercontent.com/2cv001/TextOnSurface/main/TextOnSurface.svg"
+__Wiki__ = "https://github.com/2cv001/TextOnSurface#readme"
+__Github__ = "https://github.com/2cv001/TextOnSurface"
 __License__ = "Apache-2.0"
 __Requires__ = "FreeCAD 1.1 or later"
 
@@ -73,7 +73,7 @@ TRANSLATIONS = {
                                 "PartDesign, ni un solide ou une surface de l'atelier Part : "
                                 "la macro ne peut pas écrire dessus. Si la pièce est cachée "
                                 "derrière, cachez « {0} » et affichez la pièce.",
-        "already_open_msg": "La fenêtre de TextSurface est déjà ouverte : terminez-la "
+        "already_open_msg": "La fenêtre de TextOnSurface est déjà ouverte : terminez-la "
                             "(Valider ou Abandon) avant de relancer la macro.",
         "ring_edge_msg": "L'arête choisie doit être un bord de la face plane sélectionnée.",
         "ring_center_msg": "Texte en anneau : le texte dépasse le centre du cercle. Réduisez la "
@@ -450,7 +450,7 @@ TRANSLATIONS = {
                          "vérifier (texte qui sort de la face ou qui se recouvre ?) :",
 
         # Texte attaché : face retrouvée
-        "face_relinked": "TextSurface : {label} – erreur ci-dessus corrigée automatiquement, "
+        "face_relinked": "TextOnSurface : {label} – erreur ci-dessus corrigée automatiquement, "
                          "la face support a été retrouvée ({face} de {src}). Rien à faire.\n",
         "face_vanished": "la face du texte n'existe plus sur {src} : le texte est retiré, et "
                          "reviendra avec elle",
@@ -458,10 +458,10 @@ TRANSLATIONS = {
                          "retiré, et reviendra avec lui",
         "face_too_small": "la face du texte est devenue trop petite sur {src} : le texte est "
                           "retiré, et reviendra quand il aura la place",
-        "text_shrunk": "TextSurface : {label} – la face est trop petite : texte ou dessin "
+        "text_shrunk": "TextOnSurface : {label} – la face est trop petite : texte ou dessin "
                        "réduit à {percent} % pour tenir. La taille réglée est gardée et "
                        "reviendra s'il y a de nouveau la place.\n",
-        "text_refitted": "TextSurface : {label} – la face a rétréci sous le texte : il a été "
+        "text_refitted": "TextOnSurface : {label} – la face a rétréci sous le texte : il a été "
                          "ramené dessus, au plus près de sa place.\n",
         "wrap_fuse_failed": "le texte n'a pas pu être combiné avec la pièce. Il dépasse sans doute "
                             "largement de la face (texte trop grand ou trop long) : réduire la taille "
@@ -491,7 +491,7 @@ TRANSLATIONS = {
                                 "PartDesign Body nor a solid or a surface of the Part workbench: "
                                 "the macro cannot write on it. If the part is hidden behind "
                                 "it, hide \"{0}\" and show the part.",
-        "already_open_msg": "The TextSurface window is already open: finish it (OK "
+        "already_open_msg": "The TextOnSurface window is already open: finish it (OK "
                             "or Cancel) before starting the macro again.",
         "ring_edge_msg": "The chosen edge must be a border of the selected planar face.",
         "ring_center_msg": "Ring text: the text goes past the centre of the circle. Reduce the "
@@ -860,7 +860,7 @@ TRANSLATIONS = {
                          "checked (text going off the face or overlapping itself?):",
 
         # Attached text: face found again
-        "face_relinked": "TextSurface: {label} – error above fixed automatically, "
+        "face_relinked": "TextOnSurface: {label} – error above fixed automatically, "
                          "the support face was found again ({face} of {src}). Nothing to do.\n",
         "face_vanished": "the face of the text no longer exists on {src}: the text is removed, "
                          "and will come back with it",
@@ -868,10 +868,10 @@ TRANSLATIONS = {
                          "removed, and will come back with it",
         "face_too_small": "the face of the text has become too small on {src}: the text is "
                           "removed, and will come back when there is room",
-        "text_shrunk": "TextSurface: {label} – the face is too small: text or drawing "
+        "text_shrunk": "TextOnSurface: {label} – the face is too small: text or drawing "
                        "reduced to {percent}% to fit. The size you set is kept and will come "
                        "back when there is room again.\n",
-        "text_refitted": "TextSurface: {label} – the face shrank under the text: it was moved "
+        "text_refitted": "TextOnSurface: {label} – the face shrank under the text: it was moved "
                          "back onto it, as close as possible to its place.\n",
         "wrap_fuse_failed": "the text could not be combined with the part. It probably extends far "
                             "beyond the face (text too large or too long): reduce the text size, "
@@ -909,7 +909,7 @@ ini_path = os.path.join(macro_path, macro_name + ".ini")
 # Le nom du module est enregistré dans les fichiers .FCStd (TextSurfaceWrap.WrappedText,
 # TextSurfaceWrap.MultiLineShapeString) : il ne doit jamais changer. Le dossier, lui,
 # peut changer : FreeCAD met chaque dossier de Mod dans sys.path à son démarrage.
-# Il ne s'appelle pas Mod/TextSurface, nom réservé à un éventuel addon TextSurface.
+# Il garde l'ancien nom de la macro, qui s'appelait TextSurface.
 WRAP_MODULE = "TextSurfaceWrap"
 
 
@@ -952,7 +952,7 @@ def loadWrapModule():
             os.makedirs(dst_dir, exist_ok=True)
             with open(dst, "wb") as f:
                 f.write(data)
-            FreeCAD.Console.PrintMessage("TextSurface : module installé dans {}\n".format(dst_dir))
+            FreeCAD.Console.PrintMessage("TextOnSurface : module installé dans {}\n".format(dst_dir))
         # Chargé depuis son fichier, sans toucher à sys.path, puis enregistré sous
         # son nom : les fichiers ouverts pendant cette séance le trouvent. Au
         # prochain démarrage, FreeCAD met lui-même le dossier dans sys.path.
@@ -968,7 +968,7 @@ def loadWrapModule():
         return module
     except Exception as e:
         FreeCAD.Console.PrintWarning(
-            "TextSurface : module non installé ({}). Le texte sera figé.\n".format(e))
+            "TextOnSurface : module non installé ({}). Le texte sera figé.\n".format(e))
         return None
 
 # Léger décollement du texte pendant l'édition, pour qu'il ne soit pas
@@ -2717,7 +2717,7 @@ def wrappedTextSolid(face, text_shape, anchor_u, anchor_v, up_axis="+V",
         if solid is not None:
             solids.append(solid)
         else:
-            FreeCAD.Console.PrintWarning("TextSurface : lettre ignorée ({})\n".format(error))
+            FreeCAD.Console.PrintWarning("TextOnSurface : lettre ignorée ({})\n".format(error))
     if not solids:
         raise RuntimeError("Aucune lettre n'a pu être construite")
     return Part.makeCompound(solids) if len(solids) > 1 else solids[0]
@@ -3143,7 +3143,7 @@ def ringTextSolid(face, edge, text_shape, anchor, up_axis="+R", offset_x=0.0,
         except ValueError:
             raise
         except Exception as e:
-            FreeCAD.Console.PrintWarning("TextSurface : lettre ignorée ({})\n".format(e))
+            FreeCAD.Console.PrintWarning("TextOnSurface : lettre ignorée ({})\n".format(e))
     if not solids:
         raise RuntimeError("Aucune lettre n'a pu être construite")
     return Part.makeCompound(solids) if len(solids) > 1 else solids[0]
@@ -3517,7 +3517,7 @@ def rememberBand(obj):
     if not isEdgePath(src):
         return
     if not hasattr(obj, "BandWidth"):
-        obj.addProperty("App::PropertyFloat", "BandWidth", "TextSurface",
+        obj.addProperty("App::PropertyFloat", "BandWidth", TS_GROUP,
                         "Width of the face along the followed edge when the text was set")
         obj.setEditorMode("BandWidth", 2)
     try:
@@ -4041,7 +4041,7 @@ def pathTextSolid(face, wire, text_shape, anchor, up_axis="+P", offset_x=0.0,
         except ValueError:
             raise
         except Exception as e:
-            FreeCAD.Console.PrintWarning("TextSurface : lettre ignorée ({})\n".format(e))
+            FreeCAD.Console.PrintWarning("TextOnSurface : lettre ignorée ({})\n".format(e))
     if not solids:
         raise RuntimeError("Aucune lettre n'a pu être construite")
     return Part.makeCompound(solids) if len(solids) > 1 else solids[0]
@@ -4334,7 +4334,9 @@ def locateFace(src, name, point=None, axis=None, planar=False):
 
 # --- Mémoire des réglages d'un texte (pour pouvoir le modifier plus tard) ---
 # Propriétés FreeCAD ordinaires : le fichier n'a pas besoin de la macro.
-TS_GROUP = "TextSurface"
+# Le groupe est enregistré dans les fichiers .FCStd : il ne doit plus changer.
+# Les textes faits quand la macro s'appelait TextSurface gardent ce nom de groupe.
+TS_GROUP = "TextOnSurface"
 
 FLAT_PROPS = [
     ("App::PropertyString", "TSKind"),
@@ -4406,7 +4408,7 @@ def storeProps(obj, spec, values):
     seule dans le panneau des propriétés : on les modifie avec la macro."""
     for typ, name in spec:
         if not hasattr(obj, name):
-            obj.addProperty(typ, name, TS_GROUP, "TextSurface")
+            obj.addProperty(typ, name, TS_GROUP, "TextOnSurface")
             try:
                 obj.setEditorMode(name, 1)
             except Exception:
@@ -4628,7 +4630,7 @@ def repairFlatTexts(doc):
             FreeCAD.Console.PrintMessage(tr("face_relinked").format(
                 label=feat.Label, face=best[1], src=src.Label))
         except Exception as e:
-            FreeCAD.Console.PrintWarning("TextSurface : {} ({})\n".format(feat.Label, e))
+            FreeCAD.Console.PrintWarning("TextOnSurface : {} ({})\n".format(feat.Label, e))
     return repaired
 
 
@@ -4862,7 +4864,7 @@ def followFrame(boolean):
     if frame is None or not frozenToolOffset(boolean).isSame(FreeCAD.Placement(), 1e-12):
         return
     if not hasattr(tool, "FrameOffset"):
-        tool.addProperty("App::PropertyPlacement", "FrameOffset", TS_GROUP, "TextSurface")
+        tool.addProperty("App::PropertyPlacement", "FrameOffset", TS_GROUP, "TextOnSurface")
         try:
             tool.setEditorMode("FrameOffset", 1)
         except Exception:
@@ -4902,7 +4904,7 @@ def syncFrozenTools(doc):
             b.touch()
             done.append("• {} : {}".format(b.Label, tr("fixed_reason_tool")))
         except Exception as e:
-            FreeCAD.Console.PrintWarning("TextSurface : {} ({})\n".format(b.Label, e))
+            FreeCAD.Console.PrintWarning("TextOnSurface : {} ({})\n".format(b.Label, e))
     doc.recompute()
     doc.commitTransaction()
     return done
@@ -5748,7 +5750,7 @@ class WrappedText:
         ]
         for typ, name, doc in props:
             if not hasattr(obj, name):
-                obj.addProperty(typ, name, "TextSurface", doc)
+                obj.addProperty(typ, name, TS_GROUP, doc)
                 if name == "UpAxis":
                     obj.UpAxis = UP_AXES + RING_AXES
                     obj.UpAxis = "+V"
@@ -5934,7 +5936,7 @@ class WrappedText:
             # Plus de place pour le texte : la pièce se calcule sans lui
             if obj.BaseFeature is None or obj.BaseFeature.Shape.isNull():
                 raise
-            FreeCAD.Console.PrintWarning("TextSurface : {} – {}\n".format(obj.Label, e))
+            FreeCAD.Console.PrintWarning("TextOnSurface : {} – {}\n".format(obj.Label, e))
             obj.Shape = obj.BaseFeature.Shape
             return
         obj.AddSubShape = tool
@@ -6117,7 +6119,7 @@ class WrappedTextShape(WrappedText):
             obj.removeProperty("Path")
         for typ, name, doc in props:
             if not hasattr(obj, name):
-                obj.addProperty(typ, name, "TextSurface", doc)
+                obj.addProperty(typ, name, TS_GROUP, doc)
                 if name == "Additive":
                     obj.setEditorMode(name, 1)  # lecture seule : le Booléen décide
                 if name == "SourceKey":
@@ -6158,12 +6160,12 @@ class WrappedTextShape(WrappedText):
                    "Flipped", "OtherSide", "Centered", "AnchorPoint"}
 
     def unknownProps(self, obj):
-        """Propriétés TextSurface que cette version ne connaît pas : texte fait
+        """Propriétés TextOnSurface que cette version ne connaît pas : texte fait
         avec une version plus récente de la macro (texte le long d'un tracé…).
         Elle ne saurait pas le recalculer : il garde sa forme enregistrée."""
         try:
             return [p for p in obj.PropertiesList
-                    if obj.getGroupOfProperty(p) == "TextSurface" and p not in self.KNOWN_PROPS]
+                    if obj.getGroupOfProperty(p) == TS_GROUP and p not in self.KNOWN_PROPS]
         except Exception:
             return []
 
@@ -6172,7 +6174,7 @@ class WrappedTextShape(WrappedText):
         if unknown and obj.Name not in NEWER_WARNED:
             NEWER_WARNED.add(obj.Name)
             FreeCAD.Console.PrintWarning(
-                "TextSurface : {} a été fait avec une version plus récente de la macro "
+                "TextOnSurface : {} a été fait avec une version plus récente de la macro "
                 "(propriété {}) : laissé tel quel. Lance cette version pour le modifier.\n"
                 .format(obj.Label, ", ".join(unknown)))
         return bool(unknown)
@@ -6191,7 +6193,7 @@ class WrappedTextShape(WrappedText):
             # Une erreur bloquerait la Fusion, donc toute la pièce : elle se
             # calcule sans le texte, qui revient dès qu'il a de nouveau sa place
             if not self.noLetters(obj):
-                FreeCAD.Console.PrintWarning("TextSurface : {} – {}\n".format(obj.Label, e))
+                FreeCAD.Console.PrintWarning("TextOnSurface : {} – {}\n".format(obj.Label, e))
             obj.Shape = self.emptyLetters(obj)
             return
         # Solides orientés vers l'extérieur : la Fusion Part perd les lettres
@@ -6258,7 +6260,7 @@ class WrappedTextShape(WrappedText):
         name = obj.Document.Name + "#" + obj.Name
         if why and _overflowWarned.get(name) != why:
             label = obj.InList[0].Label if obj.InList else obj.Label
-            FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(
+            FreeCAD.Console.PrintWarning("TextOnSurface : {}\n".format(
                 tr("overflow_recompute_msg").format(label, why)))
         if why:
             _overflowWarned[name] = why
@@ -6443,7 +6445,7 @@ def catchUpTextShapes(name):
         obj.touch()
     doc.recompute()
     FreeCAD.Console.PrintMessage(
-        "TextSurface : {} texte(s) remis à jour à l'ouverture\n".format(len(stale)))
+        "TextOnSurface : {} texte(s) remis à jour à l'ouverture\n".format(len(stale)))
     return len(stale)
 
 
@@ -6487,7 +6489,7 @@ def storeSide(obj, flipped, other_side):
         if not hasattr(obj, name):
             if not value:
                 continue
-            obj.addProperty("App::PropertyBool", name, "TextSurface", doc)
+            obj.addProperty("App::PropertyBool", name, TS_GROUP, doc)
             obj.setEditorMode(name, 1)  # lecture seule : se change avec la macro
         if getattr(obj, name) != bool(value):
             setattr(obj, name, bool(value))
@@ -6500,17 +6502,17 @@ def setTextParam(obj, key, value):
     if key == "Tilt" and not hasattr(obj, "Tilt"):
         if not value:
             return
-        obj.addProperty("App::PropertyFloat", "Tilt", "TextSurface",
+        obj.addProperty("App::PropertyFloat", "Tilt", TS_GROUP,
                         "Tilt along a straight edge: 0 lying, 90 standing (up to 180)")
     if key == "Centered" and not hasattr(obj, "Centered"):
         if not value:
             return
-        obj.addProperty("App::PropertyBool", "Centered", "TextSurface",
+        obj.addProperty("App::PropertyBool", "Centered", TS_GROUP,
                         "The text stays in the middle of its face (curved face)")
     if key == "AnchorPoint" and not hasattr(obj, "AnchorPoint"):
         if not value:
             return
-        obj.addProperty("App::PropertyXLinkSub", "AnchorPoint", "TextSurface",
+        obj.addProperty("App::PropertyXLinkSub", "AnchorPoint", TS_GROUP,
                         "Point followed by the text (curved face)")
     setattr(obj, key, value)
 
@@ -6697,11 +6699,11 @@ class MultiLineShapeString(DraftShapeString):
 
     def setLineProperties(self, obj):
         if not hasattr(obj, "LineSpacing"):
-            obj.addProperty("App::PropertyFloat", "LineSpacing", "TextSurface",
+            obj.addProperty("App::PropertyFloat", "LineSpacing", TS_GROUP,
                             "Distance between two lines, as a multiple of the text size")
             obj.LineSpacing = DEFAULT_LINE_SPACING
         if not hasattr(obj, "LineAlignment"):
-            obj.addProperty("App::PropertyEnumeration", "LineAlignment", "TextSurface",
+            obj.addProperty("App::PropertyEnumeration", "LineAlignment", TS_GROUP,
                             "Alignment of the lines with each other")
             obj.LineAlignment = LINE_ALIGNMENTS
             obj.LineAlignment = "Center"
@@ -6834,7 +6836,7 @@ def repairMultiLineTexts():
         doc.recompute()
     if fixed:
         FreeCAD.Console.PrintMessage(
-            "TextSurface : {} texte(s) sur plusieurs lignes réactivé(s)\n".format(len(fixed)))
+            "TextOnSurface : {} texte(s) sur plusieurs lignes réactivé(s)\n".format(len(fixed)))
     return len(fixed)
 
 
@@ -7326,7 +7328,7 @@ def syncSketchCopies(doc):
             if support or moved:
                 todo.append((copy, sketch, body, plane, support))
         except Exception as e:
-            FreeCAD.Console.PrintWarning("TextSurface : {} ({})\n".format(copy.Label, e))
+            FreeCAD.Console.PrintWarning("TextOnSurface : {} ({})\n".format(copy.Label, e))
     if not todo:
         return []
     done = []
@@ -7341,7 +7343,7 @@ def syncSketchCopies(doc):
             reason = "fixed_reason_copy_support" if support else "fixed_reason_copy"
             done.append("• {} : {}".format(copy.Label, tr(reason).format(sketch=sketch.Label)))
         except Exception as e:
-            FreeCAD.Console.PrintWarning("TextSurface : {} ({})\n".format(copy.Label, e))
+            FreeCAD.Console.PrintWarning("TextOnSurface : {} ({})\n".format(copy.Label, e))
     doc.recompute()
     doc.commitTransaction()
     return done
@@ -7604,7 +7606,7 @@ class PointPicker(QtCore.QObject):
                 QtCore.QTimer.singleShot(0, self.on_stop)
                 return True
         except Exception as e:
-            FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(e))
+            FreeCAD.Console.PrintWarning("TextOnSurface : {}\n".format(e))
         return False
 
     def nearest(self, x, y, reach):
@@ -8898,7 +8900,7 @@ class TextSurfaceApp:
                                      edge_name=self.ringEdge, module=module, path_obj=path_obj,
                                      path_subs=path_subs, flipped=self.flipped,
                                      other_side=self.otherSide, **p)
-                tool.addProperty("App::PropertyLink", "BodyFrame", "TextSurface",
+                tool.addProperty("App::PropertyLink", "BodyFrame", TS_GROUP,
                                  "Body whose placement the letters follow (text alone, kept "
                                  "outside the Body)")
                 tool.BodyFrame = body
@@ -11133,7 +11135,7 @@ class TextAdjustDialog(QtGui.QDialog):
             if error is not None:
                 e = error
                 # Rien de partiel dans la pièce : on défait la transaction
-                FreeCAD.Console.PrintError("TextSurface : {}\n".format(e))
+                FreeCAD.Console.PrintError("TextOnSurface : {}\n".format(e))
                 self.app.doc.abortTransaction()
                 self.app.finish(accepted=False)
                 QtGui.QMessageBox.warning(self, tr("window_title"),
@@ -11158,7 +11160,7 @@ class TextAdjustDialog(QtGui.QDialog):
                     # posé, ou texte modifié rendu à ses anciens réglages) ; la
                     # fenêtre reste ouverte, réglages intacts, pour corriger
                     msg = resultMessage("result_rejected_msg", bad[0], tilted)
-                    FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(msg))
+                    FreeCAD.Console.PrintWarning("TextOnSurface : {}\n".format(msg))
                     app.doc.abortTransaction()
                     app.doc.recompute()
                     app.restoreWorkingText(snapshot)
@@ -11173,7 +11175,7 @@ class TextAdjustDialog(QtGui.QDialog):
                 app.finish(accepted=True)
                 if bad:
                     # Gardé tel quel, à la demande : trace dans la console
-                    FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(
+                    FreeCAD.Console.PrintWarning("TextOnSurface : {}\n".format(
                         resultMessage("result_bad_msg", bad[0], tilted)))
         self.close()
         self.deleteLater()
@@ -11471,7 +11473,7 @@ class TextAdjustDialog(QtGui.QDialog):
             self.pointPicker = PointPicker(app.doc, points, pl.multVec(c), pl.Rotation.multVec(n),
                                            self.onPointPicked, self.stopPicking)
         except Exception as e:
-            FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(e))
+            FreeCAD.Console.PrintWarning("TextOnSurface : {}\n".format(e))
             self.pickBtn.setChecked(False)
             return
         self.pickBtn.setText(tr("btn_pick_point_active"))
@@ -11567,7 +11569,7 @@ class TextAdjustDialog(QtGui.QDialog):
                 self.shape.String = new_text
             if not syncTextProxy(self.shape):
                 # Calcul sur plusieurs lignes indisponible : une seule ligne
-                FreeCAD.Console.PrintWarning("TextSurface : {}\n".format(tr("multiline_unavailable")))
+                FreeCAD.Console.PrintWarning("TextOnSurface : {}\n".format(tr("multiline_unavailable")))
                 self.shape.String = " ".join(l.strip() for l in lines if l.strip())
                 syncTextProxy(self.shape)
             setLineLayout(self.shape, self.alignCombo.currentData(), self.spacingSpin.value())
@@ -11938,7 +11940,7 @@ class TextAdjustDialog(QtGui.QDialog):
                 w.setEnabled(on)
 
 
-README_URL = "https://github.com/2cv001/TextSurface#readme"
+README_URL = "https://github.com/2cv001/TextOnSurface#readme"
 
 
 def showHelp():
@@ -11995,7 +11997,7 @@ def repairAttachedTexts():
     for doc in docs:
         module.nestTexts(doc)
         doc.recompute()
-    FreeCAD.Console.PrintMessage("TextSurface : {} texte(s) attaché(s) réactivé(s)\n".format(len(broken)))
+    FreeCAD.Console.PrintMessage("TextOnSurface : {} texte(s) attaché(s) réactivé(s)\n".format(len(broken)))
     return len(broken)
 
 
@@ -12138,7 +12140,7 @@ def updateStaleFrozen():
     task.__exit__(None, None, None)
     doc.commitTransaction()
     if ok:
-        FreeCAD.Console.PrintMessage("TextSurface : {}\n{}\n".format(
+        FreeCAD.Console.PrintMessage("TextOnSurface : {}\n{}\n".format(
             tr("stale_done").format(len(ok)), "\n".join(ok)))
     if failed or damaged:
         # Seuls cas où l'on interrompt l'utilisateur : il doit agir
@@ -12147,7 +12149,7 @@ def updateStaleFrozen():
             parts.append(tr("stale_failed") + "\n" + "\n".join(failed))
         if damaged:
             parts.append(tr("stale_damaged") + "\n" + "\n".join(damaged.values()))
-        FreeCAD.Console.PrintWarning("TextSurface : {}\n".format("\n\n".join(parts)))
+        FreeCAD.Console.PrintWarning("TextOnSurface : {}\n".format("\n\n".join(parts)))
         QtGui.QMessageBox.warning(None, tr("stale_title"), "\n\n".join(parts))
     return ok
 
@@ -12167,13 +12169,13 @@ def syncWrapModule():
             with open(dst, "wb") as f:
                 f.write(data)
             FreeCAD.Console.PrintMessage(
-                "TextSurface : module mis à jour dans {}\n".format(wrapModuleDir()))
+                "TextOnSurface : module mis à jour dans {}\n".format(wrapModuleDir()))
         # Déjà chargée par FreeCAD dans une autre version : rechargée
         loaded = sys.modules.get(WRAP_MODULE)
         if loaded is not None and getattr(loaded, "LOADED_SOURCE", None) != data:
             loadWrapModule()
     except Exception as e:
-        FreeCAD.Console.PrintWarning("TextSurface : module non mis à jour ({})\n".format(e))
+        FreeCAD.Console.PrintWarning("TextOnSurface : module non mis à jour ({})\n".format(e))
 
 
 def openMacroWindow():
