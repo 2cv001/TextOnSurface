@@ -6,7 +6,7 @@
 
 > ⚠️ **Beta version**: it works well in our tests, but it is still young. Save a copy of your file before trying it, and tell us what goes wrong ([Issues](https://github.com/2cv001/TextOnSurface/issues)): every report helps make it better. Thank you!
 
-FreeCAD macro that writes raised or engraved text, or a sketch (logo, shapes), on a planar or curved face of a part. It works with the Part Design and Part workbenches. The text follows the face when the part changes.
+FreeCAD macro that writes raised or engraved text, or a sketch (logo, shapes), on a planar or curved face of a part. It works on solids and surfaces from almost any workbench (Part Design, Part, Surface, Curves…). The text follows the face when the part changes.
 
 This macro was formerly called TextSurface.
 
@@ -95,7 +95,7 @@ The file opens correctly without the macro, but some texts (curved face, circle,
 
 > ⚠️ **Version bêta** : elle fonctionne bien dans nos essais, mais elle est encore jeune. Gardez une copie de votre fichier avant de l'essayer, et dites-nous ce qui ne va pas ([Issues](https://github.com/2cv001/TextOnSurface/issues)) : chaque retour aide à l'améliorer. Merci !
 
-Macro FreeCAD qui écrit un texte, ou une esquisse (logo, formes), en relief ou en gravure, sur une face plane ou courbe d'une pièce. Elle fonctionne avec les ateliers PartDesign et Part. Le texte suit la face quand la pièce change.
+Macro FreeCAD qui écrit un texte, ou une esquisse (logo, formes), en relief ou en gravure, sur une face plane ou courbe d'une pièce. Elle fonctionne sur les solides et les surfaces de presque tous les ateliers (Part Design, Part, Surface, Curves…). Le texte suit la face quand la pièce change.
 
 Cette macro s'appelait auparavant TextSurface.
 
