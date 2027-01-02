@@ -11,7 +11,7 @@ __Name__ = "TextOnSurface"
 __Comment__ = "This macro puts raised or engraved TEXT, or a SKETCH, on a planar or curved FACE."
 __Author__ = "2cv001"
 __Title__ = "Macro TextOnSurface"
-__Date__ = "2027/01/01 23:10"  # YYYY/MM/DD
+__Date__ = "2027/01/02 06:57"  # YYYY/MM/DD
 __Version__ = __Date__
 __Icon__ = "https://raw.githubusercontent.com/2cv001/TextOnSurface/main/TextOnSurface.svg"
 __Wiki__ = "https://wiki.freecad.org/Macro_TextOnSurface"
@@ -67,12 +67,16 @@ TRANSLATIONS = {
     "fr": {
         # Messages de sélection
         "invalid_selection_title": "Sélection invalide",
-        "invalid_selection_msg": "Sélectionnez une face de la pièce, ou, pour écrire en "
-                                 "anneau, une arête circulaire d'une face plane.",
-        "face_not_in_body_msg": "Cette face appartient à « {0} », qui n'est ni dans un Body "
-                                "PartDesign, ni un solide ou une surface de l'atelier Part : "
-                                "la macro ne peut pas écrire dessus. Si la pièce est cachée "
-                                "derrière, cachez « {0} » et affichez la pièce.",
+        "invalid_selection_msg": "Sélectionnez la face où écrire, plane ou courbe, sur un solide "
+                                 "ou une surface.\n\n"
+                                 "Vous pouvez aussi sélectionner :\n"
+                                 "• un bord d'une face plane, pour écrire le long de ce bord ;\n"
+                                 "• un trait d'esquisse, pour écrire le long de ce trait ;\n"
+                                 "• un texte déjà posé, pour le modifier.",
+        "face_not_in_body_msg": "La macro ne peut pas écrire sur « {0} ». Sélectionnez une face "
+                                "d'un solide ou d'une surface.\n\n"
+                                "Si l'objet voulu est caché derrière, cachez « {0} » et "
+                                "affichez cet objet.",
         "already_open_msg": "La fenêtre de TextOnSurface est déjà ouverte : terminez-la "
                             "(Valider ou Abandon) avant de relancer la macro.",
         "ring_edge_msg": "L'arête choisie doit être un bord de la face plane sélectionnée.",
@@ -172,7 +176,7 @@ TRANSLATIONS = {
         "tip_source_edit": "La source d'un texte existant ne se change pas.",
         "several_sketches_msg": "Sélectionnez une seule esquisse (et la face où la poser).",
         "sketch_need_face_msg": "Sélectionnez aussi la face où poser l'esquisse.",
-        "path_need_face_msg": "Aucune face plane de la pièce sous ce tracé : sélectionnez aussi "
+        "path_need_face_msg": "Aucune face plane trouvée sous ce tracé : sélectionnez aussi "
                               "la face plane où écrire (l'esquisse du tracé doit être dans le "
                               "Body de la pièce, ou la face sélectionnée avec elle).",
         "path_reverse_checkbox": "Retourner le texte",
@@ -492,12 +496,16 @@ TRANSLATIONS = {
     "en": {
         # Selection messages
         "invalid_selection_title": "Invalid selection",
-        "invalid_selection_msg": "Select a face of the part, or, to write in a ring, a "
-                                 "circular edge of a planar face.",
-        "face_not_in_body_msg": "This face belongs to \"{0}\", which is neither in a "
-                                "PartDesign Body nor a solid or a surface of the Part workbench: "
-                                "the macro cannot write on it. If the part is hidden behind "
-                                "it, hide \"{0}\" and show the part.",
+        "invalid_selection_msg": "Select the face to write on, planar or curved, on a solid or "
+                                 "a surface.\n\n"
+                                 "You can also select:\n"
+                                 "• an edge of a planar face, to write along this edge;\n"
+                                 "• a sketch line, to write along this line;\n"
+                                 "• a text already placed, to edit it.",
+        "face_not_in_body_msg": "The macro cannot write on \"{0}\". Select a face of a solid or "
+                                "a surface.\n\n"
+                                "If the object you want is hidden behind it, hide \"{0}\" and "
+                                "show that object.",
         "already_open_msg": "The TextOnSurface window is already open: finish it (OK "
                             "or Cancel) before starting the macro again.",
         "ring_edge_msg": "The chosen edge must be a border of the selected planar face.",
@@ -595,7 +603,7 @@ TRANSLATIONS = {
         "tip_source_edit": "The source of an existing text cannot be changed.",
         "several_sketches_msg": "Select a single sketch (and the face to put it on).",
         "sketch_need_face_msg": "Also select the face to put the sketch on.",
-        "path_need_face_msg": "No planar face of the part under this path: also select the "
+        "path_need_face_msg": "No planar face found under this path: also select the "
                               "planar face to write on (the path sketch must be in the Body of "
                               "the part, or the face selected with it).",
         "path_reverse_checkbox": "Flip the text",
